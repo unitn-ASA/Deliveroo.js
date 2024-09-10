@@ -30,4 +30,6 @@ See `.env.example`
 # PAAS_PATH='/package/lama-first/solve'             // PARSING NOT SUPPORTED YET
 # PAAS_PATH='/package/optic/solve'
 # PAAS_PATH='/package/tfd/solve'                    // PARSING NOT SUPPORTED YET
-``````
+```
+
+The client sends one POST request. If the solver answers `{result: '/check/...'}` (planning-as-a-service) it polls that URL until the plan is ready; if it already answers the plan (`{plan, stdout, ...}`, e.g. a local synchronous solver) it uses the response directly, with no polling.```

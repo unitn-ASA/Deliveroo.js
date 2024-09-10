@@ -19,9 +19,10 @@ const PATH = process.env.PAAS_PATH || '/package/dual-bfws-ffparser/solve';
  */
 export default async function onlineSolver (pddlDomain, pddlProblem) {
 
-    var responseCheckUrl = await postRequest(pddlDomain, pddlProblem);
+    var response = await postRequest(pddlDomain, pddlProblem);
 
-    var json = await getResult(responseCheckUrl);
+    // Synchronous solver: the plan is already in the POST response, no polling.
+    var json = response.json || await getResult(response.pollUrl);
 
     var plan = parsePlan(json);
     
@@ -30,9 +31,13 @@ export default async function onlineSolver (pddlDomain, pddlProblem) {
 
 
 /**
- * @param {string} pddlDomain 
- * @param {string} pddlProblem 
- * @returns 
+ * Posts the planning request. Two kinds of solver are supported:
+ * - planning-as-a-service (default): answers `{result: '/check/...'}`, the plan must be polled at that URL;
+ * - synchronous solver (e.g. a local one): answers directly `{plan, stdout, ...}`, one request is enough.
+ *
+ * @param {string} pddlDomain
+ * @param {string} pddlProblem
+ * @returns { Promise < { json: jsonResponse, pollUrl?: undefined } | { pollUrl: string, json?: undefined } > }
  */
 async function postRequest (pddlDomain, pddlProblem) {
 
@@ -59,16 +64,29 @@ async function postRequest (pddlDomain, pddlProblem) {
         throw new Error( `Error at ${ HOST + PATH } ${ await res.text() }` );
     }
 
-    var json = /** @type {jsonResponse} */ (await res.json());
-    
-    // console.log(res);
+    var body = /** @type {any} */ (await res.json());
 
-    if ( ! json.result ) {
-        console.log(res);
-        throw new Error( `No value "result" from ${ HOST + PATH } ` + res );
+    // Synchronous solver: plan already in the response, normalize it to the polled format.
+    if ( typeof body.plan === 'string' && typeof body.stdout === 'string' ) {
+        return {
+            json: {
+                status: 'ok',
+                result: {
+                    stdout: body.stdout,
+                    call: body.call || '',
+                    output: { plan: body.plan, sas_plan: body.sas_plan || '' }
+                }
+            }
+        };
     }
 
-    return HOST + json.result;
+    // Asynchronous solver: poll the URL it points to.
+    if ( typeof body.result !== 'string' ) {
+        console.log(body);
+        throw new Error( `No value "result" from ${ HOST + PATH } ` + JSON.stringify(body) );
+    }
+
+    return { pollUrl: HOST + body.result };
 }
 
 
