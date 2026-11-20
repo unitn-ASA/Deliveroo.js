@@ -115,14 +115,31 @@
     /*
      * Follow x and y with lerp()
      */
-    function animate () {
+    let lastAnimateTime = performance.now();
+    function animate ( now = performance.now() ) {
 
-        let agentTargetVector3 = new THREE.Vector3( Math.round(agent.x) * 1.5, agent.mesh.position.y, - Math.round(agent.y) * 1.5 );
+        // Constant-speed glide towards the target tile, independent of the
+        // display refresh rate: one tile per move (movement + one clock
+        // frame), so consecutive moves blend into a continuous walk instead
+        // of a stop-and-go. When trailing by more than a tile the speed
+        // scales with the distance, so the mesh never falls behind the
+        // sensing area; far jumps (teleports, respawns) snap
+        const dt = Math.min( Math.max( now - lastAnimateTime, 0 ), 100 );
+        lastAnimateTime = now;
+        const moveMs = Math.max( ( Number(connection.configs.GAME.player?.movement_duration) || 0 ) + ( Number(connection.configs.CLOCK) || 0 ), 1 );
 
-        if ( agent.x == Math.round(agent.x) && agent.y == Math.round(agent.y) ) { // if arrived
-            agent.mesh.position.lerp( agentTargetVector3, 0.5 );
-        } else { // if still moving
-            agent.mesh.position.lerp( agentTargetVector3, 8 / ( Number(connection.configs.GAME.player?.movement_duration) + Number(connection.configs.CLOCK * 2) ) );
+        const agentTargetVector3 = new THREE.Vector3( Math.round(agent.x) * 1.5, agent.mesh.position.y, - Math.round(agent.y) * 1.5 );
+        const distance = agent.mesh.position.distanceTo( agentTargetVector3 );
+        if ( distance > 1.5 * 4 ) {
+            agent.mesh.position.copy( agentTargetVector3 );
+        } else if ( distance > 0 ) {
+            const tilesBehind = distance / 1.5;
+            const step = 1.5 * Math.max( 1, tilesBehind ) * dt / moveMs;
+            if ( step >= distance ) {
+                agent.mesh.position.copy( agentTargetVector3 );
+            } else {
+                agent.mesh.position.addScaledVector( agentTargetVector3.sub( agent.mesh.position ).normalize(), step );
+            }
         }
 
         // Face agent.rotation while the rotation mode is selected (0=up -z,

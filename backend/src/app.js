@@ -3,6 +3,7 @@ import cors from 'cors';
 import fs from 'fs';
 import Path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 import serveIndex from 'serve-index';
 import swaggerUi from 'swagger-ui-express';
 import { pluginRegistry } from './plugins/runtime.js';
@@ -43,14 +44,24 @@ app.use( '/',
     } )
 );
 
-// Remote frontend package, as installed from npmjs registry
-app.use( '/',
-    express.static( Path.join(__dirname, '../node_modules/@unitn-asa/deliveroo-js-webapp-dist'), {
-        setHeaders: (res, path) => {
-            res.set('X-Frontend', 'deliveroo-js-webapp-dist;');
-        }
-    } )
-);
+// Remote frontend package, as installed from npmjs registry. Resolved
+// through Node module resolution, since npm hoists it to the root
+// node_modules of the workspace or of the project depending on the backend
+let webappDist;
+try {
+    webappDist = Path.dirname( createRequire( import.meta.url ).resolve( '@unitn-asa/deliveroo-js-webapp-dist/package.json' ) );
+} catch {
+    console.warn( 'Frontend package @unitn-asa/deliveroo-js-webapp-dist not installed, not served' );
+}
+if ( webappDist ) {
+    app.use( '/',
+        express.static( webappDist, {
+            setHeaders: (res, path) => {
+                res.set('X-Frontend', 'deliveroo-js-webapp-dist;');
+            }
+        } )
+    );
+}
 
 
 

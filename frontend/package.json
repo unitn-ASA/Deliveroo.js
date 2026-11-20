@@ -1,6 +1,6 @@
 {
   "name": "@unitn-asa/deliveroo-js-webapp",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "private": true,
   "type": "module",
   "module": "es2022",
@@ -13,7 +13,7 @@
     "prebuild": "npm install --include=dev",
     "build": "vite build",
     "preview": "vite preview",
-    "postbuild": "jq '. | del(.dependencies, .devDependencies, .scripts, .private) | .name=\"@unitn-asa/deliveroo-js-webapp-dist\" | .private=false' package.json > dist/package.json; cp README.md dist/"
+    "postbuild": "jq '. | del(.dependencies, .devDependencies, .optionalDependencies, .scripts, .private) | .name=\"@unitn-asa/deliveroo-js-webapp-dist\" | .private=false' package.json > dist/package.json; cp README.md dist/"
   },
   "dependencies": {
     "@unitn-asa/deliveroo-js-assets": "*",

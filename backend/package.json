@@ -36,7 +36,7 @@
   "dependencies": {
     "@unitn-asa/deliveroo-js-assets": "*",
     "@unitn-asa/deliveroo-js-sdk": "*",
-    "@unitn-asa/deliveroo-js-webapp-dist": "^2.3.1",
+    "@unitn-asa/deliveroo-js-webapp-dist": "^3.0.3",
     "argparse": "^2.0.1",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.0",

@@ -1,4 +1,3 @@
-import { atPromise } from '../../reactivity/postponeAt.js';
 import { myGrid } from '../../myGrid.js';
 import myClock from '../../myClock.js';
 
@@ -7,7 +6,7 @@ import myClock from '../../myClock.js';
  *
  * Emits the same 'sensing' payload the per-agent Sensor produces for
  * unlimited observation, but built directly from the grid registries:
- * on any game-state fact a fresh full snapshot is emitted, once per clock
+ * on any game-state fact a fresh full snapshot is emitted at the next clock
  * frame so bursts collapse into a single update.
  */
 
@@ -81,29 +80,26 @@ export function emitGodSensing(socket) {
 
         let disconnected = false;
 
-        // Re-snapshot on any game-state fact, but emit at most once every
-        // SNAPSHOT_FRAME_SKIP frames: busy maps (many NPCs moving on every
-        // frame) would otherwise force a full payload on each clock frame and
-        // starve the browser client until its heartbeat times out
-        const SNAPSHOT_FRAME_SKIP = 4;
-        let lastSnapshotFrame = -Infinity;
+        // Re-snapshot on any game-state fact, coalesced into at most one
+        // payload per clock frame, like the per-agent Sensor
+        let pending = false;
 
-        let emitSnapshot;
-        const flushSnapshot = () => {
-            if (disconnected) return;
+        const emitNow = () => {
+            pending = false;
+            socket.emitSensing(snapshot());
+        };
+
+        const onFrame = () => {
+            if (disconnected || !pending) return;
             try {
-                if (myClock.frame - lastSnapshotFrame >= SNAPSHOT_FRAME_SKIP) {
-                    lastSnapshotFrame = myClock.frame;
-                    socket.emitSensing(snapshot());
-                }
+                emitNow();
             } catch (error) {
                 console.warn('[emitGodSensing] Error emitting sensing:', error.message);
             }
-            // atPromise consumes its promise, so schedule the next frame anew.
-            emitSnapshot = atPromise(myClock.once('frame'), flushSnapshot);
         };
-        emitSnapshot = atPromise(myClock.once('frame'), flushSnapshot);
-        const requestSnapshot = () => emitSnapshot();
+        myClock.on('frame', onFrame);
+
+        const requestSnapshot = () => { pending = true; };
         const requestTileSnapshot = () => {
             positionsDirty = true;
             requestSnapshot();
@@ -118,13 +114,14 @@ export function emitGodSensing(socket) {
         myGrid.emitter.on('mapLoaded', requestTileSnapshot);
 
         // Initial map-wide snapshot on connection
-        socket.emitSensing(snapshot());
+        emitNow();
 
         console.log('[emitGodSensing] God sensing updates setup complete');
 
         // Cleanup listeners on disconnect
         socket.onDisconnect(() => {
             disconnected = true;
+            myClock.off('frame', onFrame);
             myGrid.tiles.offChanged(requestTileSnapshot);
             myGrid.parcels.offChanged(coreLayerListener);
             myGrid.crates.offChanged(coreLayerListener);
