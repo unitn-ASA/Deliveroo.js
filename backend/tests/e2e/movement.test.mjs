@@ -114,3 +114,24 @@ test('pickup is handled by the agent parcel component', async () => {
     );
     assert.ok(Array.isArray(ack), 'pickup acks with an array');
 });
+
+test('putdown and pickup while a move is in flight ack [] and never crash the server', async () => {
+    // Regression: the action mutex returns false on a conflicting action;
+    // putdown mapped it as an array and the TypeError, escaping as an
+    // unhandled rejection, terminated the server process
+    let conflicted = false;
+    for (const direction of ['up', 'down', 'left', 'right']) {
+        const [moveAck, putdownAck, pickupAck] = await Promise.all([
+            move(client.socket, direction),
+            withTimeout(new Promise((resolve) => client.socket.emit('putdown', [], resolve)), 3000, 'putdown ack'),
+            withTimeout(new Promise((resolve) => client.socket.emit('pickup', resolve)), 3000, 'pickup ack'),
+        ]);
+        assert.ok(Array.isArray(putdownAck), `putdown acks an array, got ${JSON.stringify(putdownAck)}`);
+        assert.ok(Array.isArray(pickupAck), `pickup acks an array, got ${JSON.stringify(pickupAck)}`);
+        if (moveAck !== false) { conflicted = true; break; }
+        await sleep(120);
+    }
+    assert.ok(conflicted, 'at least one move succeeded, holding the action mutex');
+    const res = await rest(server.baseUrl, 'GET', '/api/agents');
+    assert.equal(res.status, 200, 'server still alive after the conflicting actions');
+});
