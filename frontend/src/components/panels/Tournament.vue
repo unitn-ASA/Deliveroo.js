@@ -14,7 +14,7 @@
             
             <!-- Round Tabs -->
             <div
-                v-for="round in [...tournament, overall, currentRound]"
+                v-for="round in [overall, ...tournament, currentRound]"
                 :key="round.roundId"
                 class="p-0 align-top flex flex-col gap-1 flex-shrink-0"
                 :style="round.roundName == 'Live' ? 'width: calc(20rem - 0.125rem);' : 'width: calc(10rem - 0.125rem);'"
@@ -44,7 +44,9 @@
                 <!-- Teams -->
                 <div
                     v-for="team in Array.from(round.teams.values())
-                    .sort((a, b) => b.score - a.score)"
+                    .sort((a, b) => round.roundName == 'Overall'
+                        ? (b.pti - a.pti) || (b.score - a.score)
+                        : b.score - a.score)"
                     :key="`${round.roundId}-${team.teamName}-${team.rank}`"
                     class=""
                 >

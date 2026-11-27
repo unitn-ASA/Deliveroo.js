@@ -125,13 +125,15 @@ export const overall = computed(() => {
             }
         }
     }
-    // Sort and assign ranks
-    const sortedTeams = Array.from(result.values()).sort((a, b) => b.score - a.score);
+    // Sort and assign ranks by total pti, total score breaking ties
+    // (same order as the Overall column in the Tournament panel)
+    const sortedTeams = Array.from(result.values()).sort((a, b) => (b.pti - a.pti) || (b.score - a.score));
     let currentRank = 1;
     for (let i = 0; i < sortedTeams.length; i++) {
-        if (sortedTeams[i].score === 0) {
+        if (sortedTeams[i].pti === 0 && sortedTeams[i].score === 0) {
             sortedTeams[i].rank = 0;
-        } else if (i > 0 && sortedTeams[i].score === sortedTeams[i - 1].score) {
+        } else if (i > 0 && sortedTeams[i].pti === sortedTeams[i - 1].pti
+                         && sortedTeams[i].score === sortedTeams[i - 1].score) {
             sortedTeams[i].rank = sortedTeams[i - 1].rank;
         } else {
             sortedTeams[i].rank = currentRank;
