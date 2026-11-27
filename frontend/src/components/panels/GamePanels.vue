@@ -28,8 +28,14 @@
     const admin = computed(() => {
         return connection?.payload?.role == 'admin';
     });
+    // Missions plugin configured by the current game: without it
+    // GET /api/missions answers 503, so the panel (and its polling) is hidden
+    const missionsEnabled = computed(() => {
+        return connection?.configs?.GAME?.plugins?.includes('missions') ?? false;
+    });
     const grid = connection?.grid;
     const me = grid?.me;
+    const payload = connection?.payload; // token identity, set once per connection
 
     function restartGame() {
         connection.ioClient.emit('restart');
@@ -97,8 +103,9 @@
                         </div>
                     </div>
 
-                    <!-- Missions panel: admin only (the script holds the answers) -->
-                    <div v-if="connection?.payload.role == 'admin'"
+                    <!-- Missions panel: admin only (the script holds the answers),
+                         and only when the game enables the missions plugin -->
+                    <div v-if="connection?.payload.role == 'admin' && missionsEnabled"
                          class="z-10 collapse collapse-arrow w-80 bg-neutral opacity-80 hover:opacity-100">
                         <input type="checkbox" />
                         <div class="collapse-title font-medium">Missions</div>
@@ -161,14 +168,15 @@
                     
                     <div class="z-10 grid grid-flow-col gap-2 text-center text-xs w-80">
                         <button class="btn btn-info btn-sm" @click="loginModal=true">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"
+                                 :class="{ 'text-warning': payload?.role == 'admin' }">
                                 <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" fill="none"/>
                                 <path stroke="currentColor" stroke-width="2" d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
                             </svg>
                             <div class="tooltip tooltip-warning tooltip-left"
-                                 :data-tip="`${me?.name}(${me?.id}) ${me?.teamName?me.teamName+'('+me?.teamId+')':''} socket=${connection?.ioClient.id}`"
+                                 :data-tip="`${payload?.name}(${payload?.id}) ${payload?.teamName?payload.teamName+'('+payload.teamId+')':''} socket=${connection?.ioClient.id}`"
                             >
-                                <span> {{ me?.name?.slice(0,10) }}({{ me?.id }}) </span>
+                                <span>{{ payload?.name?.slice(0,10) }}({{ payload?.id }}) </span>
                                 <span v-if="me?.x"> {{ me?.x ? Math.floor(me?.x)+','+Math.floor(me?.y) : '' }} </span>
                             </div>
                         </button>
