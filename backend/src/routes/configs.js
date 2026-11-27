@@ -79,8 +79,12 @@ router.get('/', async (req, res) => {
  *                 type: number
  *                 description: Timeout for agent actions
  *               CLOCK:
- *                 type: number
- *                 description: Clock speed in milliseconds
+ *                 type: integer
+ *                 minimum: 10
+ *                 description: >-
+ *                   Clock period in milliseconds per frame, applied at runtime:
+ *                   the game clock restarts with the new period, keeping its
+ *                   frame count and elapsed time. Numeric strings are coerced.
  *               GAME:
  *                 type: object
  *                 description: Game configuration
@@ -100,6 +104,8 @@ router.get('/', async (req, res) => {
  *                   type: number
  *                 BROADCAST_LOGS:
  *                   type: boolean
+ *       400:
+ *         description: Invalid CLOCK (not an integer >= 10); no setting is changed
  */
 /**
  * PATCH /api/config/server
@@ -108,6 +114,16 @@ router.get('/', async (req, res) => {
  */
 router.patch('/', authorizeAdmin, async (req, res) => {
     console.log(`PATCH /api/config/server`, req.body);
+
+    // CLOCK drives the game loop interval: reject anything that is not a
+    // positive integer (NaN or <= 0 would break the clock for good)
+    if ( req.body['CLOCK'] !== undefined ) {
+        const clock = Number( req.body['CLOCK'] );
+        if ( ! Number.isInteger( clock ) || clock < 10 ) {
+            return res.status(400).json({ message: 'CLOCK must be an integer >= 10 (ms per frame)' });
+        }
+        req.body['CLOCK'] = clock;
+    }
 
     // Update only server-configurable properties
     const updatable = ['BROADCAST_LOGS', 'AGENT_TIMEOUT', 'CLOCK'];

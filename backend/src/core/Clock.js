@@ -1,5 +1,5 @@
 import EventEmitter from 'events';
-import { config } from '../config/config.js';
+import { config, configEmitter } from '../config/config.js';
 
 
 
@@ -34,8 +34,14 @@ class Clock {
     constructor () {
         // (node:77250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 5001 frame listeners added to [EventEmitter]. Use emitter.setMaxListeners() to increase limit
         // (Use `node --trace-warnings ...` to show where the warning was created)
-        this.#eventEmitter.setMaxListeners(20000);
+        this.#eventEmitter.setMaxListeners(0);
         this.start();
+        // Listen to config changes
+        configEmitter.on('CLOCK', (value) => {
+            this.#base = Number( value );
+            this.stop();
+            this.start();
+        });
     }
     
     /**
@@ -93,12 +99,15 @@ class Clock {
             return;
         this.#startTime = Date.now();
 
-        this.#ms1s = 0;
-        this.#ms2s = 0;
-        this.#ms5s = 0;
-        this.#ms10s = 0;
-        this.#ms1m = 0;
-        this.#ms1h = 0;
+        // Align the periodic markers to the current time: on a restart #ms
+        // keeps its accumulated value, so zeroed markers would fire every
+        // periodic event (1s ... 1h) at once on the first tick.
+        this.#ms1s = this.#ms;
+        this.#ms2s = this.#ms;
+        this.#ms5s = this.#ms;
+        this.#ms10s = this.#ms;
+        this.#ms1m = this.#ms;
+        this.#ms1h = this.#ms;
 
         this.#id = setInterval( () => {
 

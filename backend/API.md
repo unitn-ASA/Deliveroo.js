@@ -34,6 +34,8 @@ Update server configuration. Some changes require server restart.
 
 **Updatable fields:** `BROADCAST_LOGS`, `AGENT_TIMEOUT`, `CLOCK`
 
+**`CLOCK` at runtime:** the clock period (ms per frame) must be an integer `>= 10`; numeric strings are coerced. An invalid value is rejected with `400` and no setting is changed. A valid value restarts the game clock with the new period: the frame count and elapsed time carry over, and the periodic events (`1s` … `1h`) resume from the restart point. Events counted in frames (e.g. `moving_event: 'frame'`) speed up or slow down accordingly, while `1s`+ events and `movement_duration` stay tied to real time. Connected clients receive the new value through the `config` socket event.
+
 ---
 
 ### Game Configuration

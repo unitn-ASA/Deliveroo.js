@@ -257,6 +257,11 @@ watchProperty( {
     key: 'BROADCAST_LOGS',
     callback: atNextTick((target, key, value) => configEmitter.emit('BROADCAST_LOGS', config.BROADCAST_LOGS) )
 } );
+watchProperty( {
+    target: config,
+    key: 'CLOCK',
+    callback: atNextTick((target, key, value) => configEmitter.emit('CLOCK', config.CLOCK) )
+} );
 
 
 

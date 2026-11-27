@@ -54,7 +54,7 @@ Settings are applied in this order (later settings override earlier ones):
 |---------|------|---------|-------------|
 | `PORT` | number | `8080` | Server port |
 | `MAP_FILE` | string | `'default_map'` | Map to load (without .json) |
-| `CLOCK` | number | `50` | Game clock interval (ms) |
+| `CLOCK` | number | `50` | Game clock interval (ms per frame); updatable at runtime via `PATCH /api/config/server` (integer `>= 10`) |
 | `PENALTY` | number | `1` | Penalty for invalid actions |
 | `BROADCAST_LOGS` | boolean | `false` | Broadcast logs to clients |
 
