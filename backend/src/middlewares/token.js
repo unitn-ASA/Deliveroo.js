@@ -79,7 +79,14 @@ async function verifyTokenMiddleware ( req, res, next ) {
     req['payload'] = {};
     req['token'] = null;
 
-    const token = req.headers.authorization || req.headers['x-access-token'] || req.headers['x-token'] || req.headers['token'] || req.query.token;
+    // Browser WebSocket cannot set x-token. A client may offer the ordinary
+    // `deliveroojs` subprotocol followed by `deliveroojs-token.<JWT>`; the server
+    // selects the former, so the credential is not echoed in the response.
+    const protocols = String(req.headers['sec-websocket-protocol'] || '').split(',').map(p => p.trim());
+    const credential = protocols.includes('deliveroojs')
+        ? protocols.find(p => p.startsWith('deliveroojs-token.'))
+        : undefined;
+    const token = req.headers.authorization || req.headers['x-access-token'] || req.headers['x-token'] || req.headers['token'] || req.query.token || credential?.slice('deliveroojs-token.'.length);
     
     // Token provided
     if ( token && token != "" ) {
