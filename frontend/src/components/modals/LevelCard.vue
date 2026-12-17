@@ -30,6 +30,23 @@
     // Player attributes seeded at agent creation (plugin-owned, e.g. movement_mode)
     const attributeCount = computed(() => Object.keys(level.value?.player?.attributes ?? {}).length);
 
+    // Mission cells (goto / deliverAt coordinates) as percentage boxes over the map preview.
+    // The level carries its missions only for admins, so agents see no overlay.
+    const missionCellBoxes = computed(() => {
+        const W = level.value?.map?.width;
+        const H = level.value?.map?.height;
+        if (!W || !H) return [];
+        return (level.value?.missions ?? [])
+            .flatMap(m => m?.coordinates ?? [])
+            .map(({ x, y }) => ({
+                key: `${x},${y}`,
+                left: (x / W) * 100,
+                top: ((H - 1 - y) / H) * 100,
+                width: 100 / W,
+                height: 100 / H,
+            }));
+    });
+
     // Check if a tile (in rendered coordinates) is within the sensing distance from center
     function isInSensingArea(rowIndex, colIndex) {
         if (!level.value?.map?.tiles) return false;
@@ -281,6 +298,14 @@
                         </template>
                     </div>
 
+                    <!-- Mission cells -->
+                    <div
+                        v-for="cell in missionCellBoxes"
+                        :key="`mission-png-${cell.key}`"
+                        class="absolute bg-yellow-300 ring-2 ring-yellow-100 pointer-events-none animate-pulse"
+                        :style="{ left: `${cell.left}%`, top: `${cell.top}%`, width: `${cell.width}%`, height: `${cell.height}%` }"
+                    />
+
                     <!-- Map size -->
                     <span class="absolute top-1 right-1 badge badge-sm badge-ghost font-mono" v-if="level?.map?.width">
                         {{ level?.map?.width }}×{{ level?.map?.height }}
@@ -306,6 +331,14 @@
                             >{{ type }}</div>
                         </div>
                     </div>
+                    <!-- Mission cells for tile-based preview -->
+                    <div
+                        v-for="cell in missionCellBoxes"
+                        :key="`mission-tile-${cell.key}`"
+                        class="absolute bg-yellow-300 ring-2 ring-yellow-100 pointer-events-none animate-pulse"
+                        :style="{ left: `${cell.left}%`, top: `${cell.top}%`, width: `${cell.width}%`, height: `${cell.height}%` }"
+                    />
+
                     <!-- NPCs overlay for tile-based preview -->
                     <div
                         v-for="npc in npcPositions"
