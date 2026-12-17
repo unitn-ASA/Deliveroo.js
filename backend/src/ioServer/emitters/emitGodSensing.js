@@ -22,6 +22,9 @@ export function emitGodSensing(socket) {
         let positions = [];
         let positionsDirty = true;
         const refreshPositions = () => {
+            // Rebuild from scratch: appending would grow the payload by a whole
+            // map on every edit (and the sent array is shared with the snapshot)
+            positions = [];
             for (const tile of myGrid.tiles.getIterator()) {
                 positions.push({ x: tile.x, y: tile.y });
             }
