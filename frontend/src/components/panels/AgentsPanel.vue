@@ -7,7 +7,7 @@
     const admin = connection?.payload.role == 'admin';
     const grid = connection?.grid;
 
-    // Team groups: agents sharing a teamId group together, teamless agents
+    // Team groups: agents sharing a team name group together, teamless agents
     // stand alone. Teams are ordered by total team score, members by
     // individual score
     const groupedAgents = computed( () => {
@@ -18,14 +18,17 @@
         for ( const agent of connection.grid.agents.values() ) {
             if ( agent.status == 'invalid' ) continue;
             if ( agent.teamId && agent.teamId != 'unknown' ) {
-                let team = teams.get( agent.teamId );
+                // Teams are grouped by name, ignoring the team id
+                const name = agent.teamName ?? agent.teamId;
+                let team = teams.get( name );
                 if ( ! team ) {
-                    team = { key: agent.teamId, name: agent.teamName ?? agent.teamId, badge: true, agents: [] };
-                    teams.set( agent.teamId, team );
+                    team = { key: name, name, isTeam: true, agents: [] };
+                    teams.set( name, team );
                 }
                 team.agents.push( agent );
             } else {
-                singles.push( { key: `solo-${agent.id}`, name: agent.name, badge: false, agents: [ agent ] } );
+                // No explicit team: a one-agent group, spaced apart from the team members
+                singles.push( { key: `solo-${agent.id}`, name: '-', isTeam: false, agents: [ agent ] } );
             }
         }
 
@@ -93,16 +96,13 @@
                 <col class="w-16">
             </colgroup>
             <tbody v-for="group in groupedAgents" :key="group.key">
-                <tr :class="{ 'opacity-60': ! group.badge }">
-                    <td class="px-1 pt-1 text-left overflow-hidden">
-                        <span v-if="group.badge" class="badge badge-sm badge-ghost max-w-full">
-                            <span class="truncate min-w-0">
-                                {{ group.name }}<span v-if="group.name != group.key" class="opacity-50">({{ group.key }})</span>
-                            </span>
+                <tr v-if="group.isTeam">
+                    <td class="px-1 pt-2 text-left overflow-hidden">
+                        <span class="badge badge-sm badge-ghost max-w-full">
+                            <span class="truncate min-w-0">{{ group.name }}</span>
                         </span>
-                        <span v-else class="text-xs inline-block max-w-full truncate align-bottom">{{ group.name }}</span>
                     </td>
-                    <td class="px-1 pt-1 text-right font-mono text-xs text-white/80">{{ group.total }}</td>
+                    <td class="whitespace-nowrap text-left px-1 pt-1 font-mono text-xs text-white/40">{{ group.total }}</td>
                 </tr>
                 <tr v-for="agent in group.agents"
                         class="text-center cursor-pointer"
@@ -114,7 +114,7 @@
                         @mouseover="agent.hoovered=true"
                         @mouseleave="agent.hoovered=false"
                 >
-                    <td class="align-middle" :class="group.badge && 'pl-4 border-l border-base-content/10'">
+                    <td class="align-middle" :class="group.isTeam ? 'pt-0' : 'pt-2'">
                         <div class="flex items-center justify-start gap-1 leading-none">
                             <div class="tooltip tooltip-right tooltip-info" :data-tip="statusTip(agent)">
                                 <span class="font-mono text-xs" :class="{
@@ -136,8 +136,8 @@
                             </div>
                         </div>
                     </td>
-                    <td class="whitespace-nowrap text-left px-1">
-                        <span class="text-base font-semibold text-white">
+                    <td class="whitespace-nowrap text-left px-1" :class="group.isTeam ? 'pt-0' : 'pt-2'">
+                        <span class="text-sm font-semibold text-white">
                             {{ agent.score }}
                         </span>
                     </td>
