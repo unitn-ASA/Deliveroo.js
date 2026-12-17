@@ -6,6 +6,12 @@
     import { connection } from '../../states/myConnection.js';
     import { tournament, overall, currentRound, saveRound, deleteRound } from '@/states/myTournament.js';
 
+    // Invalid actions counted by the server on the observable 'warnings' attribute
+    function warningsOf(agentId) {
+        const attribute = connection.grid.agents.get(agentId)?.attributes?.find(a => a.kind == 'warnings');
+        return Number(attribute?.value ?? 0);
+    }
+
 </script>
 
 <template>
@@ -17,7 +23,7 @@
                 v-for="round in [overall, ...tournament, currentRound]"
                 :key="round.roundId"
                 class="p-0 align-top flex flex-col gap-1 flex-shrink-0"
-                :style="round.roundName == 'Live' ? 'width: calc(20rem - 0.125rem);' : 'width: calc(10rem - 0.125rem);'"
+                :style="['Live', 'Overall'].includes(round.roundName) ? 'width: calc(20rem - 0.125rem);' : 'width: calc(10rem - 0.125rem);'"
             >
                 <!-- Header -->
                 <div class="p-1 h-10 flex items-center">
@@ -104,14 +110,14 @@
                                             <span v-else-if="a.id!=team.teamId">
                                                 {{ a.id }}
                                             </span>
-                                            <span v-if="round.roundName == 'Live'" class="text-red-500">
-                                                {{ connection.grid.agents.get(a.id)?.penalty ? ` !${-connection.grid.agents.get(a.id).penalty}` : '' }}
+                                            <span v-if="round.roundName == 'Live'" class="text-yellow-700">
+                                                {{ warningsOf(a.id) ? ` !${warningsOf(a.id)}` : '' }}
                                             </span>
                                         </div>
                                         
                                         <!-- Right -->
                                         <div class="pl-1 whitespace-nowrap text-right">
-                                            <span v-if="a.score" class="text-green-500"> +{{ a.score }} </span>
+                                            <span v-if="a.score" :class="a.score < 0 ? 'text-red-500' : 'text-green-500'"> {{ a.score > 0 ? '+' : '' }}{{ a.score }} </span>
                                         </div>
 
                                     </div>
