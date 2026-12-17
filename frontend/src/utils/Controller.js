@@ -43,7 +43,14 @@ export class Controller {
             // check if no one else already setup another move
             } while ( moving != previous );
             // start and set new move
-            moving = action == 'move' ? socket.emitAndResolveOnAck( action, direction ) : socket.emitAndResolveOnAck( action );
+            // The ack can time out at high latency while the server still performs the action.
+            // Catch it here so `moving` never stays rejected (which would break every later action),
+            // and treat a timeout as "not confirmed yet": the held key keeps driving the agent.
+            moving = ( action == 'move' ? socket.emitAndResolveOnAck( action, direction ) : socket.emitAndResolveOnAck( action ) )
+                .catch( error => {
+                    console.warn( `Controller: '${action}' ack not received in time (${error?.message})` );
+                    return true;
+                } );
             let movingResult = await moving;
             // console.log( moving, movingResult );
             return movingResult;
