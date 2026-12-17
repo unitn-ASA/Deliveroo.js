@@ -33,7 +33,11 @@ class OnePickupAnotherDeliverMission extends MissionBase {
     onPickup({ agent, result }) {
         if (!Array.isArray(result)) return;
         for (const parcel of result) {
-            if (parcel?.id) this.#pickupAgents.set(parcel.id, agent.id);
+            // Keep the original picker: a hand-off is picked up again by the
+            // deliverer, which must not overwrite who first picked the parcel.
+            if (parcel?.id && !this.#pickupAgents.has(parcel.id)) {
+                this.#pickupAgents.set(parcel.id, agent.id);
+            }
         }
     }
 
