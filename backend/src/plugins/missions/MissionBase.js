@@ -197,7 +197,7 @@ class MissionBase extends PluginBase {
             communicationsHub.announce({
                 fromId: MISSION_MASTER_ID,
                 fromName: MISSION_MASTER_NAME,
-                msg: `🏅 [Mission] ${agent.name}: ${this.bonus >= 0 ? '+' : ''}${this.bonus} points${this.prompt ? ` — ${this.prompt}` : ''}${reason ? ` (${reason})` : ''}`
+                msg: `🏅 ${agent.name}: ${this.bonus >= 0 ? '+' : ''}${this.bonus} pts${reason ? ` (${reason})` : ''}`
             });
         }
         console.log(`[Missions] ${this.type}#${this.index}: ${agent.name}(${agent.id}) awarded ${this.bonus} points, new score ${agent.score}`);

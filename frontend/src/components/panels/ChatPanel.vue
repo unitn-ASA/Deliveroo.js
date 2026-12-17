@@ -20,6 +20,28 @@
     // Instead, display messages in their natural order (oldest→newest) and scroll to bottom
     const messages = computed(() => connection?.msgs ?? []);
 
+    // The "Send to" selection doubles as the chat filter: 'All' shows everything,
+    // a recipient shows the messages they sent and the messages I sent to them.
+    // mission-master is a virtual sender announced under a fixed id, always listed.
+    const MISSION_MASTER_ID = 'mission-master';
+    const recipientOptions = computed(() => {
+        const people = new Map([[MISSION_MASTER_ID, 'Mission Master']]);
+        for (const agent of Array.from(grid?.agents?.values?.() ?? [])) {
+            if (agent.id != myId.value) people.set(agent.id, agent.name);
+        }
+        for (const { id, name } of messages.value) {
+            if (id != null && id != myId.value && !people.has(id)) people.set(id, name);
+        }
+        return Array.from(people, ([id, name]) => ({ id, name }));
+    });
+    const visibleMessages = computed(() => {
+        const target = selectedAgent.value;
+        if (target == 'All') return messages.value;
+        return messages.value.filter(({ id, to }) =>
+            id == target || (id == myId.value && to == target)
+        );
+    });
+
     function sendMsg() {
         // console.log('sendMsg', selectedAgent.value, input.value);
         if (input.value.length > 0) {
@@ -33,6 +55,7 @@
                 timestamp: Date.now(),
                 socket: connection.ioClient.id,
                 id: myId.value,
+                to: selectedAgent.value,
                 msg: input.value,
                 name: myName.value
             });
@@ -127,7 +150,7 @@
             [mask-image:linear-gradient(to_top,black_70%,transparent)] hover:[mask-image:none] hover:[-webkit-mask-image:none]"
         >
             <!-- Each message - v-memo optimized: only track expanded when count > 0 -->
-            <div v-for="{msgId, timestamp, id, msg, name} of messages"
+            <div v-for="{msgId, timestamp, id, msg, name} of visibleMessages"
                  :key="`${msgId}`"
                  v-memo="[msgId, expandedCount > 0 && expandedMessages.has(`${msgId}`)]"
                  class="chat chat-end hover:pointer-events-auto"
@@ -139,12 +162,12 @@
                  >
                      <div class="chat-header text-xs font-bold text-right">
                          <!-- <time class="text-xs opacity-50">{{timestamp}}</time> -->
-                         {{ name.length > 10 ? name.slice(0,4) + '...' + name.slice(-3) : name }}
-                         <span class="font-none opacity-50">{{ id == myId ? '(me)' : `${id}` }}</span>
+                         {{ name.length <= 15 ? name : name.slice(0,4) + '...' + name.slice(-3) }}
+                         <span class="font-none" :class="id == MISSION_MASTER_ID ? 'text-error' : 'opacity-50'">{{ id == myId ? '(me)' : `${id}` }}</span>
                      </div>
                     <span class="whitespace-pre-wrap break-words">
-                        <template v-if="msg.length > 100 && !expandedMessages.has(`${msgId}`)">
-                            {{ msg.slice(0,80) + ' . . .' }}
+                        <template v-if="msg.length > 300 && !expandedMessages.has(`${msgId}`)">
+                            {{ msg.slice(0,200) + ' . . .' }}
                             <span
                                 class="link link-warning link-hover cursor-pointer"
                                 @click="toggleMessage(`${msgId}`)"
@@ -155,7 +178,7 @@
                         <template v-else>
                             {{ msg }}
                             <span
-                                v-if="msg.length > 100"
+                                v-if="msg.length > 300"
                                 class="link link-warning link-hover cursor-pointer"
                                 @click="toggleMessage(`${msgId}`)"
                             >
@@ -196,12 +219,11 @@
                 >
                     <option value="All">everyone</option>
                     <option
-                        v-if="grid?.agents"
-                        v-for="agent in Array.from(grid?.agents?.values?.() ?? []).filter(agent => agent.id != myId)"
-                        :key="agent.id"
-                        :value="agent.id"
+                        v-for="recipient in recipientOptions"
+                        :key="recipient.id"
+                        :value="recipient.id"
                     >
-                        {{ agent.name.length > 10 ? agent.name.slice(0,4) + '...' + agent.name.slice(-3) : agent.name }}
+                        {{ recipient.name.length <= 14 ? recipient.name : recipient.name.slice(0,4) + '...' + recipient.name.slice(-3) }}
                     </option>
                 </select>
             </div>
