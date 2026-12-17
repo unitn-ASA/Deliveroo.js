@@ -2,12 +2,34 @@
 
   
 <script setup>
-	import { ref, onMounted, onUnmounted, provide, inject } from 'vue';
+	import { ref, computed, onMounted, onUnmounted, provide, inject } from 'vue';
 	import * as THREE from 'three';
 	import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 	import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 	import { connection } from '@/states/myConnection.js';
 	import Stats from 'three/examples/jsm/libs/stats.module.js'; //import Stats from 'three/addons/libs/stats.module.js';
+
+	// Coordinates of the hovered cell, shown bottom-left like a link's URL in the browser status bar
+	const tileTypeNames = {
+		'0': 'wall', '1': 'parcel spawner', '2': 'delivery', '3': 'walkable', '4': 'base',
+		'5': 'crate sliding tile', '5!': 'crate spawner', '6': 'battery spawner', '7': 'door',
+		'8': 'key spawner', '9': 'double delivery',
+		'↑': 'one-way up', '→': 'one-way right', '↓': 'one-way down', '←': 'one-way left',
+	};
+	const hoveredCell = computed(() => {
+		const h = connection?.grid?.hoovered?.value;
+		if (!h || h.x == null || h.y == null) return '';
+		const xy = `(${Math.round(h.x)}, ${Math.round(h.y)})`;
+		if ('type' in h) {
+			// Tile: the raw map code, then its name
+			return `${xy} · code ${h.type} · ${tileTypeNames[h.type] ?? 'unknown'}`;
+		}
+		let kind = 'entity';
+		if ('score' in h) kind = 'agent';
+		else if ('reward' in h) kind = 'parcel';
+		else if ('kind' in h && h.kind) kind = h.kind;
+		return `${xy} · ${kind}`;
+	});
 
     /**
      * @typedef Tile
@@ -269,6 +291,11 @@
 <template>
     <div ref="threeContainer" class="three-container">
         <slot></slot>
+        <div v-if="hoveredCell"
+             class="fixed bottom-0 left-0 z-50 max-w-full px-2 py-0.5 rounded-tr-md border-t border-r border-neutral-300 bg-neutral-100 text-xs font-sans text-neutral-700 whitespace-nowrap pointer-events-none"
+        >
+            {{ hoveredCell }}
+        </div>
     </div>
 </template>
 
