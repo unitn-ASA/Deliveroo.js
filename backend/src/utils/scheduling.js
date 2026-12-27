@@ -21,3 +21,28 @@ export const nextTick = typeof process !== 'undefined' && typeof process.nextTic
 export const setImmediateOrTimeout = typeof setImmediate === 'function'
     ? callback => setImmediate( callback )
     : callback => setTimeout( callback, 0 );
+
+/** @type {Array<() => void>} */
+const yielding = [];
+/** @type {MessagePort | undefined} */
+let yieldPort;
+
+/**
+ * Let the event loop turn once, so every promise continuation and pending I/O callback runs.
+ * `setImmediate` in Node.js, a message in browsers (a `setTimeout(…, 0)` there waits at least 4 ms
+ * once nested), `setTimeout` anywhere else.
+ * @returns {Promise<void>}
+ */
+export function yieldToEventLoop() {
+    if ( typeof setImmediate === 'function' )
+        return new Promise( resolve => setImmediate( resolve ) );
+    if ( typeof MessageChannel === 'function' ) {
+        if ( ! yieldPort ) {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => yielding.shift()?.();
+            yieldPort = channel.port2;
+        }
+        return new Promise( resolve => { yielding.push( resolve ); yieldPort.postMessage( 0 ); } );
+    }
+    return new Promise( resolve => setTimeout( resolve, 0 ) );
+}
