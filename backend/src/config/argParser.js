@@ -20,7 +20,7 @@ parser.add_argument('-k', '--clock', {
 
 parser.add_argument('-g', '--game', {
     dest: 'GAME_FILE', type: String,
-    help: 'Specify path to a game file. Examples are in @unitn-asa/deliveroo-js-assets package /assets/games/'
+    help: 'Specify the path to a game file, or the name of a game of the @unitn-asa/deliveroo-js-assets package (e.g. empty_10, see its /assets/games/)'
 });
 
 parser.add_argument('-t', '--timeout', {

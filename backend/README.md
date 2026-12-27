@@ -8,10 +8,11 @@ Game server of [Deliveroo.js](../README.md): Node.js, Express and Socket.io. It 
 
 ```bash
 npx @unitn-asa/deliveroo-js-backend                       # http://localhost:8080
-npx @unitn-asa/deliveroo-js-backend --port 9000 --game ./my-game.json
+npx @unitn-asa/deliveroo-js-backend --port 9000 --game empty_10     # a game of the assets package, by name
+npx @unitn-asa/deliveroo-js-backend --game ./my-game.json          # or a game file
 ```
 
-It starts from any folder (a game file path is resolved from the folder you run it in). The native `canvas` module is an optional dependency of the assets package: without it everything works except the map previews (`/api/games/<name>.png` and layers answer `501`).
+It starts from any folder (a game file path is resolved from the folder you run it in; without `--game` a random game is chosen). The native `canvas` module is an optional dependency of the assets package: without it everything works except the map previews (`/api/games/<name>.png` and layers answer `501`).
 
 ## Commands
 

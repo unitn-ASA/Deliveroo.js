@@ -1,6 +1,6 @@
 import { args } from './argParser.js';
 import { loadGame, getGamesList } from '@unitn-asa/deliveroo-js-assets';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { watchProperty } from '../reactivity/watchProperty.js';
 import EventEmitter from 'events';
 import { atNextTick } from '../reactivity/postponeAt.js';
@@ -109,13 +109,16 @@ export async function loadGameConfig(json) {
  */
 async function lazyLoading( config ) {
 
-    // Load gameConfig by file as specified in args.GAME_FILE
+    // Load gameConfig as specified in args.GAME_FILE: the path of a game file, or the name of one of the games
+    // of the assets package (e.g. empty_10)
     if (args.GAME_FILE) {
         try {
-            let json = readFileSync(args.GAME_FILE, 'utf-8')
-            loadGameConfig(JSON.parse(json));
+            const json = existsSync(args.GAME_FILE)
+                ? JSON.parse(readFileSync(args.GAME_FILE, 'utf-8'))
+                : await loadGame(args.GAME_FILE);
+            loadGameConfig(json);
         } catch (err) {
-            console.error('config.js Error loading from args.LEVEL', args.LEVEL);
+            console.error(`config.js Cannot load game '${args.GAME_FILE}': not a file, and not one of the games:`, getGamesList().join(', '));
         }
     }
     // Load gameConfig by name as specified in args.GAME_NAME or process.env.GAME_NAME
