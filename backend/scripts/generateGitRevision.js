@@ -5,8 +5,12 @@ import { fileURLToPath } from 'url';
 
 const backendPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+// Installed as a dependency (e.g. `npx @unitn-asa/deliveroo-js-backend`): keep the .git-revision packed at publish
+// time, while `git rev-parse` would describe the host project, if any
+const installed = backendPath.split(path.sep).includes('node_modules');
+
 // Never fails: without git or a repository it only warns, keeping any .git-revision written at build time
-try {
+if (!installed) try {
 
     // Obtain the git revision hash
     const gitRevision = execSync('git rev-parse HEAD', { cwd: backendPath }).toString().trim();

@@ -4,6 +4,15 @@ Marco Robol - marco.robol@unitn.it - University of Trento
 
 Game server of [Deliveroo.js](../README.md): Node.js, Express and Socket.io. It runs the game world, streams it to clients over Socket.io, exposes a REST API, and serves the web client and the documentation.
 
+## Run without cloning
+
+```bash
+npx @unitn-asa/deliveroo-js-backend                       # http://localhost:8080
+npx @unitn-asa/deliveroo-js-backend --port 9000 --game ./my-game.json
+```
+
+It starts from any folder (a game file path is resolved from the folder you run it in). The native `canvas` module is an optional dependency of the assets package: without it everything works except the map previews (`/api/games/<name>.png` and layers answer `501`).
+
 ## Commands
 
 Install dependencies from the repository root (`npm install`), then from this folder:
@@ -16,8 +25,6 @@ Install dependencies from the repository root (`npm install`), then from this fo
 | `npm test` | End-to-end tests (`tests/e2e/`) |
 | `npm run typecheck` | Type-check the JSDoc-annotated sources |
 | `npm run swagger:generate` | Regenerate `swagger.json`, the OpenAPI spec served at `/api-docs` |
-
-The server must be started from this folder (`npm start` does it), since some paths are resolved from the working directory.
 
 ## Configuration
 

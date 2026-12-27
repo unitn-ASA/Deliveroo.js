@@ -8,7 +8,7 @@
 #        npm run release:bump:assets -- patch
 #        npm run release:bump:webapp -- patch
 #        npm run release:bump:pddl -- patch
-#        npm run release:bump:backend -- patch   (the backend is not published, so no tag is needed)
+#        npm run release:bump:backend -- patch   (publish sdk, assets and webapp-dist first: the backend depends on them)
 #   2. on main, tag the merged commit "<npm package name>@<version>" and push the tag:
 #        git tag @unitn-asa/deliveroo-js-sdk@3.0.4 && git push origin @unitn-asa/deliveroo-js-sdk@3.0.4
 #      (the webapp workspace is published as @unitn-asa/deliveroo-js-webapp-dist, so tag it with that name)
@@ -33,6 +33,7 @@ on:
       - '@unitn-asa/deliveroo-js-sdk@*'
       - '@unitn-asa/deliveroo-js-assets@*'
       - '@unitn-asa/deliveroo-js-webapp-dist@*'
+      - '@unitn-asa/deliveroo-js-backend@*'
       - '@unitn-asa/pddl-client@*'
 
 permissions:
@@ -71,6 +72,9 @@ jobs:
               # staged from the frontend build output, whose postbuild renames the package
               DIR=frontend
               WORKSPACE=@unitn-asa/deliveroo-js-webapp; PUBLISH_DIR=frontend/dist; BUILD=true; TEST=false ;;
+            @unitn-asa/deliveroo-js-backend)
+              DIR=backend
+              WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=true ;;
             @unitn-asa/pddl-client)
               DIR=packages/@unitn-asa/pddl-client
               WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=false ;;
@@ -152,6 +156,11 @@ jobs:
             echo "::error::Build produced package '$PUBLISHED_NAME', expected '$NAME'."
             exit 1
           fi
+
+      # swagger.json and .git-revision are git-ignored: generate them so that they are packed with the backend
+      - name: Generate the files packed with the backend
+        if: steps.published.outputs.already != 'true' && steps.resolve.outputs.name == '@unitn-asa/deliveroo-js-backend'
+        run: npm run prepack --workspace=@unitn-asa/deliveroo-js-backend
 
       # `npm stage` is unaware of workspaces and packs the current directory, so run it inside the folder.
       - name: Stage for publishing
