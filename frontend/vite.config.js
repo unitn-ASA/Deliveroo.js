@@ -18,6 +18,21 @@ try {
 }
 const packageVersion = JSON.parse( fs.readFileSync('./package.json', 'utf8') ).version;
 
+/** Version of a package of this monorepo, as the webapp is built with it. */
+const monorepoVersion = ( /** @type {string} */ dir ) => {
+  try {
+    return JSON.parse( fs.readFileSync(`../packages/@unitn-asa/${dir}/package.json`, 'utf8') ).version;
+  } catch ( error ) {
+    console.warn( `Cannot read the version of ${dir}`, error.message );
+    return 'unavailable';
+  }
+};
+const packageVersions = {
+  '@unitn-asa/deliveroo-js-webapp': packageVersion,
+  '@unitn-asa/deliveroo-js-sdk': monorepoVersion('deliveroo-js-sdk'),
+  '@unitn-asa/deliveroo-js-assets': monorepoVersion('deliveroo-js-assets'),
+};
+
 // https://vitejs.dev/config/
 // https://vite.dev/guide/dep-pre-bundling#monorepos-and-linked-dependencies
 export default defineConfig( () => {
@@ -52,6 +67,7 @@ export default defineConfig( () => {
     define: {
       '__COMMIT_HASH__': JSON.stringify( commitHash ),
       '__PACKAGE_VERSION__': JSON.stringify( packageVersion ),
+      '__PACKAGE_VERSIONS__': JSON.stringify( packageVersions ),
       'process.env.NODE_ENV': JSON.stringify( process.env.NODE_ENV || 'production' )
     }
   };

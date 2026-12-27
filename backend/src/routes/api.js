@@ -1,12 +1,46 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+import { BACKEND_ROOT as backendPath } from '../config/paths.js';
 const router = express.Router();
 
-const backendPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const require = createRequire( import.meta.url );
 
-const packageVersion = new Promise( res =>
+/**
+ * Version of a package this server runs with, or 'unavailable'. Looks for the package.json
+ * next to the entry point of the package, because the "exports" of the sdk and assets packages
+ * do not expose it.
+ * @param {string} name
+ * @returns {string}
+ */
+function installedVersion ( name ) {
+    try {
+        return require( `${name}/package.json` ).version;
+    } catch { /* package.json not exported, look for it from the entry point */ }
+    try {
+        let dir = path.dirname( require.resolve( name ) );
+        for ( let parent = path.dirname( dir ); ; dir = parent, parent = path.dirname( dir ) ) {
+            const file = path.join( dir, 'package.json' );
+            if ( fs.existsSync( file ) ) {
+                const data = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+                if ( data.name === name ) return data.version;
+            }
+            if ( parent === dir ) break;
+        }
+    } catch ( error ) {
+        console.warn( 'api.js Cannot read the version of', name, error.message );
+    }
+    return 'unavailable';
+}
+
+const dependencyVersions = Object.fromEntries( [
+    '@unitn-asa/deliveroo-js-sdk',
+    '@unitn-asa/deliveroo-js-assets',
+    '@unitn-asa/deliveroo-js-webapp-dist'
+].map( name => [ name, installedVersion( name ) ] ) );
+
+const backendPackage = new Promise( res =>
     fs.readFile(path.join(backendPath, 'package.json'), { encoding: 'utf8'}, (err, data) => {
         
         let packageData = {};
@@ -26,7 +60,7 @@ const packageVersion = new Promise( res =>
         }
         
         console.log( 'api.js Version', packageVersion, 'has been read from', packageName, 'package.json file' );
-        res( packageVersion )
+        res( { name: packageName, version: packageVersion } )
     } )
 );
 
@@ -72,17 +106,25 @@ const commitHash = new Promise( res =>
  *                   description: Git commit hash
  *                 packageVersion:
  *                   type: string
- *                   description: Package version
+ *                   description: Version of the backend package
+ *                 packages:
+ *                   type: object
+ *                   description: Versions of the packages this server runs with, by full package name
+ *                   additionalProperties:
+ *                     type: string
  */
 // GET /api
 router.get('/', async (req, res) => {
 
     console.log(`GET /api`);
 
+    const backend = await backendPackage;
+
     res.status(200).json( {
         message: 'Welcome to the API',
         commitHash: await commitHash,
-        packageVersion: await packageVersion
+        packageVersion: backend.version,
+        packages: { [backend.name]: backend.version, ...dependencyVersions }
     } );
 
 })

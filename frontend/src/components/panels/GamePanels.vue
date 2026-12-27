@@ -75,8 +75,8 @@
             </div>
         </Modal>
             
-        <div class="fixed z-10 left-0 top-1 ml-20 px-2 text-neutral-content">
-            <VersionPanel/>
+        <div class="fixed z-20 left-0 top-1 ml-20 px-2 text-neutral-content">
+            <VersionPanel compact/>
         </div>
 
         <div id="left-dashboard" class="fixed z-10 top-14 max-h-screen text-sm">
