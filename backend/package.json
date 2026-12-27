@@ -1,7 +1,7 @@
 {
   "name": "@unitn-asa/deliveroo-js-backend",
-  "version": "3.0.7",
-  "description": "Deliveroo.js Development Kit - Autonomous Software Agents - 2023",
+  "version": "3.0.8",
+  "description": "Game server of Deliveroo.js, an educational multi-player parcel collection game for autonomous software agents: run it with npx",
   "author": "Marco Robol <marco.robol@unitn.it>",
   "license": "ISC",
   "type": "module",
@@ -48,7 +48,7 @@
   "dependencies": {
     "@unitn-asa/deliveroo-js-assets": "^3.1.0",
     "@unitn-asa/deliveroo-js-sdk": "^3.0.3",
-    "@unitn-asa/deliveroo-js-webapp-dist": "^3.0.3",
+    "@unitn-asa/deliveroo-js-webapp-dist": "^3.0.6",
     "argparse": "^2.0.1",
     "cors": "^2.8.5",
     "express": "^4.21.2",
