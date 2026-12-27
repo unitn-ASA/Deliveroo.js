@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getGamesList, loadGame } from '../games.js';
-import { generatePng, generateObservationLayer, generateNpcAnimationGif } from '../image-generation.js';
+import { generatePng, generateObservationLayer, generateNpcAnimationGif, ImageGenerationUnavailableError } from '../image-generation.js';
 
 const router = express.Router();
 
@@ -92,6 +92,7 @@ router.get('/:gameName.png', async (req, res) => {
         res.send(png);
 
     } catch (err) {
+        if (err instanceof ImageGenerationUnavailableError) return res.status(501).send(err.message);
         console.error(err);
         res.status(404).send('Game not found. Error: ' + err);
     }
@@ -113,6 +114,7 @@ router.get('/:gameName/layers/npcs.gif', async (req, res) => {
         res.send(npcGif);
 
     } catch (err) {
+        if (err instanceof ImageGenerationUnavailableError) return res.status(501).send(err.message);
         console.error(err);
         res.status(404).send('NPC layer not found');
     }
@@ -133,6 +135,7 @@ router.get('/:gameName/layers/observation.png', async (req, res) => {
         res.send(obsPng);
 
     } catch (err) {
+        if (err instanceof ImageGenerationUnavailableError) return res.status(501).send(err.message);
         console.error(err);
         res.status(404).send('Observation layer not found');
     }

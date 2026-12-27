@@ -2,9 +2,35 @@
  * Image generation module for game maps and layers
  */
 
-import { createCanvas } from 'canvas';
-import GIFEncoder from 'gifencoder';
+import { createRequire } from 'node:module';
 import { mapRowsToColumns } from '@unitn-asa/deliveroo-js-sdk/types/mapRows.js';
+
+const require = createRequire(import.meta.url);
+
+/** Thrown when `canvas` or `gifencoder` (optional dependencies, native code) are not installed. */
+export class ImageGenerationUnavailableError extends Error {
+    /** @param {string} moduleName @param {unknown} cause */
+    constructor(moduleName, cause) {
+        super(`Image generation unavailable: optional dependency '${moduleName}' is not installed`, { cause });
+        this.name = 'ImageGenerationUnavailableError';
+        this.code = 'IMAGE_GENERATION_UNAVAILABLE';
+    }
+}
+
+/**
+ * Load an optional dependency on first use, so the package works without the native `canvas` build.
+ * @param {string} moduleName
+ */
+function loadOptional(moduleName) {
+    try {
+        return require(moduleName);
+    } catch (error) {
+        throw new ImageGenerationUnavailableError(moduleName, error);
+    }
+}
+
+/** @param {number} width @param {number} height */
+const createCanvas = (width, height) => loadOptional('canvas').createCanvas(width, height);
 
 /** @type {number} Pixels per tile in generated images */
 export const DOT_PER_TILE = 10;
@@ -157,7 +183,7 @@ export function generateNpcAnimationGif(tiles, npcs, movementDuration) {
     const canvas = createCanvas(width * DOT_PER_TILE, height * DOT_PER_TILE);
     const ctx = canvas.getContext('2d');
 
-    const encoder = new GIFEncoder(canvas.width, canvas.height);
+    const encoder = new (loadOptional('gifencoder'))(canvas.width, canvas.height);
     encoder.start();
     encoder.setRepeat(0); // Loop infinitely
     encoder.setDelay(50); // 20fps = 50ms per frame
