@@ -12,7 +12,7 @@ npx @unitn-asa/deliveroo-js-backend --port 9000 --game empty_10     # a game of 
 npx @unitn-asa/deliveroo-js-backend --game ./my-game.json          # or a game file
 ```
 
-It starts from any folder (a game file path is resolved from the folder you run it in; without `--game` a random game is chosen). The native `canvas` module is an optional dependency of the assets package: without it everything works except the map previews (`/api/games/<name>.png` and layers answer `501`).
+It starts from any folder (a game file path is resolved from the folder you run it in; without `--game` a random game is chosen).
 
 ## Commands
 

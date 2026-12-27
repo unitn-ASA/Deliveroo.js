@@ -12,12 +12,11 @@ const app = express();
 
 import apiRoutes from './routes/api.js';
 import configsRoutes from './routes/configs.js';
-import { gamesRouter } from '@unitn-asa/deliveroo-js-assets';
 import agentsRoutes from './routes/agents.js';
 import npcsRoutes from './routes/npcs.js';
 import parcelsRoutes from './routes/parcels.js';
 import missionsRoutes from './routes/missions.js';
-import { tokenMiddleware, verifyTokenMiddleware, signTokenMiddleware, authorizeAdmin } from './middlewares/token.js';
+import { tokenMiddleware, verifyTokenMiddleware, signTokenMiddleware } from './middlewares/token.js';
 import { createPluginRoutes } from './routes/plugins.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -152,27 +151,6 @@ app.use('/api/missions', missionsRoutes);       // api/missions     GET missions
 
 // Plugin management routes
 app.use('/api/plugins', createPluginRoutes(pluginRegistry));
-
-// Content API routes (static content delivery - mounted at /api/content/*)
-// GET requests are public, POST requests require admin authorization
-app.post('/api/games', authorizeAdmin, gamesRouter);
-app.use('/api/games', (req, res, next) => {
-    if (req.method !== 'GET' || req['user']?.role === 'admin') {
-        next();
-        return;
-    }
-
-    const json = res.json.bind(res);
-    res.json = (body) => {
-        const stripMissions = (game) => {
-            if (!game || typeof game !== 'object') return game;
-            const { missions, ...publicGame } = game;
-            return publicGame;
-        };
-        return json(Array.isArray(body) ? body.map(stripMissions) : stripMissions(body));
-    };
-    next();
-}, gamesRouter);
 
 app.use( (req, res, next) => { 
     console.error(`${req.method} ${req.url} - Not Found`);

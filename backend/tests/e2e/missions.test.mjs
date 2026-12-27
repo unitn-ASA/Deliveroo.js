@@ -77,22 +77,6 @@ test('the missions plugin loads the valid script entries and skips the invalid o
     assert.equal(adminPlugins.body.plugins.filter((plugin) => plugin.id.startsWith('mission:')).length, 5, 'each valid descriptor runs as an independent plugin');
 });
 
-test('game scripts are visible to admins but stripped from public game responses', async () => {
-    const [publicGame, adminGame, publicGames] = await Promise.all([
-        rest(server.baseUrl, 'GET', '/api/games/missions_tournament'),
-        adminRest(server.baseUrl, 'GET', '/api/games/missions_tournament'),
-        rest(server.baseUrl, 'GET', '/api/games')
-    ]);
-
-    assert.equal(publicGame.status, 200);
-    assert.equal(publicGame.body.missions, undefined, 'individual public game response has no mission script');
-    assert.ok(Array.isArray(adminGame.body.missions) && adminGame.body.missions.length > 0, 'admin gets the full game script');
-
-    const publicTournament = publicGames.body.find((game) => game.title === 'missions_tournament');
-    assert.ok(publicTournament, 'missions tournament is present in the public game list');
-    assert.equal(publicTournament.missions, undefined, 'public game list has no mission script');
-});
-
 test('GoTo awards the bonus once an agent reaches the target (unatantum)', async () => {
     await teleport(admin.socket, runner.id, 0, 0);
     for (let i = 0; i < 4; i++) {
