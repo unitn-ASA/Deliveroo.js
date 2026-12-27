@@ -2,17 +2,29 @@ Marco Robol - marco.robol@unitn.it - University of Trento
 
 # Backend for Deliveroo.js - @unitn-asa/deliveroo-js-backend
 
-Game server of [Deliveroo.js](../README.md): Node.js, Express and Socket.io. It runs the game world, streams it to clients over Socket.io, exposes a REST API, and serves the web client and the documentation.
+Game server of [Deliveroo.js](https://github.com/unitn-ASA/Deliveroo.js), an educational multi-player grid game of parcel collection, built for the Autonomous Software Agents course at the University of Trento. It runs the game world, streams it to clients over Socket.io, exposes a REST API, and serves the web client: open it in a browser to play, or connect an autonomous agent built with [`@unitn-asa/deliveroo-js-sdk`](https://www.npmjs.com/package/@unitn-asa/deliveroo-js-sdk).
 
-## Run without cloning
+## Quick start
+
+Requires Node.js 22 or later. No cloning, no install:
 
 ```bash
-npx @unitn-asa/deliveroo-js-backend                       # http://localhost:8080
-npx @unitn-asa/deliveroo-js-backend --port 9000 --game empty_10     # a game of the assets package, by name
-npx @unitn-asa/deliveroo-js-backend --game ./my-game.json          # or a game file
+npx @unitn-asa/deliveroo-js-backend@latest
 ```
 
-It starts from any folder (a game file path is resolved from the folder you run it in; without `--game` a random game is chosen).
+Then open http://localhost:8080 to play (`a` `s` `d` `w` move, `q` picks up, `e` puts down). Log in with the password `admin` to get administrator privileges on a local server. Stop it with `Ctrl+C`.
+
+Use `@latest` to be sure to get the newest version: `npx` reuses the one it installed before.
+
+```bash
+npx @unitn-asa/deliveroo-js-backend@latest --port 9000             # another port
+npx @unitn-asa/deliveroo-js-backend@latest --game empty_10         # a game of the assets package, by name
+npx @unitn-asa/deliveroo-js-backend@latest --game ./my-game.json   # or your own game file
+```
+
+Without `--game` a random game is chosen. An unknown name lists the available games. It starts from any folder (a game file path is resolved from the folder you run it in). Connect your agents to the same address, for example `DjsConnect('http://localhost:8080', token)` with the SDK.
+
+To install it instead of running it once: `npm install -g @unitn-asa/deliveroo-js-backend`, which provides the `deliveroo-js-server` command.
 
 `swagger-ui-express`, which serves the `/api-docs` page and brings 12 MB of `swagger-ui-dist`, is an optional dependency: `npm install --omit=optional` (or `npx --omit=optional …`) skips it and the server runs the same, only without that page.
 
@@ -24,10 +36,9 @@ Install dependencies from the repository root (`npm install`), then from this fo
 | --- | --- |
 | `npm start` | Start the server |
 | `npm run dev` | Start with automatic restart on changes (nodemon, `.env` loaded, inspector enabled) |
-| `npm run build` | Generate `swagger.json` and `.git-revision` |
+| `npm run build` | Generate `swagger.json` (the OpenAPI spec served at `/api-docs`) and `.git-revision` |
 | `npm test` | End-to-end tests (`tests/e2e/`) |
 | `npm run typecheck` | Type-check the JSDoc-annotated sources |
-| `npm run swagger:generate` | Regenerate `swagger.json`, the OpenAPI spec served at `/api-docs` |
 
 ## Configuration
 
@@ -37,8 +48,8 @@ Command-line arguments, passed after `--` (e.g. `npm start -- -p 8081 -g ./my-ga
 | --- | --- | --- | --- |
 | `-p`, `--port` | `PORT` | `8080` | HTTP port |
 | `-k`, `--clock` | `CLOCK` | `50` | Clock period in ms (50 = 20 frames/s) |
-| `-g`, `--game` | | | Path to a game file |
-| | `GAME_NAME` | | Name of a game from `@unitn-asa/deliveroo-js-assets` (`assets/games/`) |
+| `-g`, `--game` | | random game | Path to a game file, or name of a game of `@unitn-asa/deliveroo-js-assets` (e.g. `empty_10`) |
+| | `GAME_NAME` | | Name of a game of `@unitn-asa/deliveroo-js-assets`, used when `--game` is not given |
 | | `GAME` | | Game configuration as inline JSON |
 | `-t`, `--timeout` | `AGENT_TIMEOUT` | `10000` | Agent timeout in ms |
 | `--broadcast-logs` | `BROADCAST_LOGS` | `false` | Broadcast server logs to all clients |
@@ -51,10 +62,10 @@ Set `ADMIN_PASSWORD` and `SUPER_SECRET` on any public deployment. Game files def
 
 | Path | Content |
 | --- | --- |
-| `/` | Web client (`../frontend/dist`) |
+| `/` | Web client: `../frontend/dist` in the monorepo, otherwise the `@unitn-asa/deliveroo-js-webapp-dist` package |
 | `/api/...` | REST API |
-| `/api-docs` | REST API documentation, from `swagger.json` |
-| `/docs/`, `/docs/sdk/` | TypeDoc documentation, built with `npm run docs` from the repository root |
+| `/api-docs` | REST API documentation, from `swagger.json`; needs the optional `swagger-ui-express` |
+| `/docs/`, `/docs/sdk/` | TypeDoc documentation, only if built with `npm run docs` from the repository root: not part of the npm package |
 | Socket.io | Game state, actions and communication |
 
 ## Source layout
@@ -281,4 +292,4 @@ Pickup and putdown follow the same path through `ParcelCarrierComponent`. The ge
 
 ## License
 
-[ISC](../LICENSE.md) © Marco Robol, University of Trento
+[ISC](https://github.com/unitn-ASA/Deliveroo.js/blob/main/LICENSE.md) © Marco Robol, University of Trento

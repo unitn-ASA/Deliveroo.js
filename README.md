@@ -13,19 +13,27 @@ Play online from your browser at [deliveroojs.onrender.com/](https://deliveroojs
 `a`: left, `s`: down, `d`: right, `w`: up,
 `q`: pickup, `e`: putdown
 
-To run the game locally (requires Node.js 22.x):
+To run the game locally, the quickest way is `npx` (requires Node.js 22 or later, nothing to clone or install):
+
+```bash
+npx @unitn-asa/deliveroo-js-backend@latest                      # a random game
+npx @unitn-asa/deliveroo-js-backend@latest --game empty_10      # a game by name
+npx @unitn-asa/deliveroo-js-backend@latest --game ./my-game.json --port 9000
+```
+
+See the [backend package](backend/README.md) for all the options. To work on the code instead, clone the repository (requires Node.js 22.x) and run:
 
 1. `npm install`
 1. `npm run build`
 1. `npm start`
 
-The server listens on [http://localhost:8080](http://localhost:8080) (set the `PORT` environment variable to change it).
+Either way the server listens on [http://localhost:8080](http://localhost:8080) (use `--port`, or the `PORT` environment variable, to change it).
 
 On a local instance you can get administration privileges by logging in with the default password `admin`, which gives you a special access token. Click on the map to create or dispose parcels and use numbers `0` through `5` to modify tiles from empty to delivery, walkable, or spawning.
 
 ## Documentation
 
-Every server, local or online, serves its own documentation:
+The online servers and a local one started from the cloned repository serve their own documentation (a server started with `npx` has the `/api-docs` page, but not `/docs/`, which is built from the repository with `npm run docs`):
 
 | Path | Content |
 | --- | --- |
