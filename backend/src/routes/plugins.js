@@ -2,6 +2,7 @@ import { Router } from 'express';
 import path from 'path';
 import fs from 'fs/promises';
 import { authorizeAdmin } from '../middlewares/token.js';
+import { BACKEND_ROOT, PLUGINS_DIR } from '../config/paths.js';
 
 /**
  * @typedef {Object} PluginApiResponse
@@ -184,7 +185,7 @@ export function createPluginRoutes(pluginRegistry) {
      */
     router.get('/available', async (req, res) => {
         try {
-            const pluginsDir = path.resolve(process.cwd(), 'src/plugins');
+            const pluginsDir = PLUGINS_DIR;
             const available = [];
 
             const entries = await fs.readdir(pluginsDir, { withFileTypes: true });
@@ -200,8 +201,8 @@ export function createPluginRoutes(pluginRegistry) {
                         const modulePath = path.resolve(dir, manifest.module || '');
                         available.push({
                             ...manifest,
-                            manifestPath: path.relative(process.cwd(), manifestPath),
-                            modulePath: path.relative(process.cwd(), modulePath),
+                            manifestPath: path.relative(BACKEND_ROOT, manifestPath),
+                            modulePath: path.relative(BACKEND_ROOT, modulePath),
                             registered: manifest.id ? pluginRegistry.has(manifest.id) : false,
                             running: manifest.id ? pluginRegistry.isRunning(manifest.id) : false
                         });

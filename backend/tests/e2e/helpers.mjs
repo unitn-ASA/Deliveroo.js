@@ -38,15 +38,16 @@ export function withTimeout(promise, ms, what) {
 
 /**
  * Boot a dedicated game server on a random port with the fixture map.
- * @param {{fixture?: string}} [options] - alternative game fixture path
+ * @param {{fixture?: string, cwd?: string}} [options] - alternative game fixture path, and the folder
+ *     to start the server from (default: the backend folder; `npx` starts it from anywhere)
  * @returns {Promise<{baseUrl: string, port: number, stop: () => Promise<void>, log: () => string}>}
  */
-export async function bootServer({ fixture } = {}) {
+export async function bootServer({ fixture, cwd } = {}) {
     const port = 20000 + Math.floor(Math.random() * 20000);
     const baseUrl = `http://localhost:${port}`;
 
-    const child = spawn('node', ['index.js', '--game', fixture ?? FIXTURE], {
-        cwd: BACKEND_DIR,
+    const child = spawn('node', [`${BACKEND_DIR}index.js`, '--game', fixture ?? FIXTURE], {
+        cwd: cwd ?? BACKEND_DIR,
         env: { ...process.env, PORT: String(port) },
         stdio: ['ignore', 'pipe', 'pipe']
     });

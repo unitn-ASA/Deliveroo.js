@@ -2,6 +2,7 @@ import { EventEmitter } from 'events';
 import fs from 'fs/promises';
 import path from 'path';
 import { pathToFileURL } from 'url';
+import { BACKEND_ROOT, PLUGINS_DIR } from '../config/paths.js';
 import CommandBus from '../utils/CommandBus.js';
 import PluginBase from './PluginBase.js';
 
@@ -179,12 +180,12 @@ class PluginRegistry extends EventEmitter {
         let manifest = {};
         let resolvedManifestPath = null;
         if (manifestPath) {
-            resolvedManifestPath = path.resolve(process.cwd(), manifestPath);
+            resolvedManifestPath = path.resolve(BACKEND_ROOT, manifestPath);
             manifest = JSON.parse(await fs.readFile(resolvedManifestPath, 'utf8'));
         }
 
         const resolvedModulePath = modulePath
-            ? path.resolve(process.cwd(), modulePath)
+            ? path.resolve(BACKEND_ROOT, modulePath)
             : path.resolve(path.dirname(resolvedManifestPath), manifest.module);
 
         const PluginClass = await this.#loadPluginClass(resolvedModulePath, true);
@@ -209,7 +210,7 @@ class PluginRegistry extends EventEmitter {
      * @returns {Promise<PluginBase>}
      */
     async loadById(pluginId, options = {}) {
-        const pluginsDir = path.resolve(process.cwd(), 'src/plugins');
+        const pluginsDir = PLUGINS_DIR;
         const entries = await fs.readdir(pluginsDir, { withFileTypes: true });
         for (const entry of entries) {
             if (!entry.isDirectory()) continue;
@@ -236,7 +237,7 @@ class PluginRegistry extends EventEmitter {
      * @returns {Promise<string[]>}
      */
     async getAvailableIds() {
-        const pluginsDir = path.resolve(process.cwd(), 'src/plugins');
+        const pluginsDir = PLUGINS_DIR;
         const entries = await fs.readdir(pluginsDir, { withFileTypes: true });
         const ids = [];
         for (const entry of entries) {
