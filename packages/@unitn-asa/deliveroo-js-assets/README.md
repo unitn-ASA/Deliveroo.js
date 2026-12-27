@@ -36,19 +36,6 @@ console.log(levels); // ['level_1', 'level_2', ...]
 const levelConfig = await loadLevel('level_1');
 ```
 
-### Using Content Routes
-
-```javascript
-import { contentRoutes } from '@unitn-asa/deliveroo-js-assets';
-import express from 'express';
-
-const app = express();
-
-// Mount content routes
-app.use('/api/content/maps', contentRoutes.maps);
-app.use('/api/content/levels', contentRoutes.levels);
-```
-
 ## Level Configuration
 
 ### Map File Format
@@ -169,21 +156,6 @@ deliveroojs-assets level level_1
 deliveroojs-assets interactive
 ```
 
-## API Endpoints
-
-When mounted, the following endpoints are available:
-
-### Maps
-- `GET /api/content/maps` - List all maps
-- `GET /api/content/maps/:name` - Get map details
-- `GET /api/content/maps/:name.png` - Get map preview image
-- `POST /api/content/maps` - Upload a new map (requires admin)
-
-### Levels
-- `GET /api/content/levels` - List all levels
-- `GET /api/content/levels/:name` - Get level details
-- `POST /api/content/levels` - Upload a new level (requires admin)
-
 ## File Structure
 
 ```
@@ -198,7 +170,6 @@ When mounted, the following endpoints are available:
 ├── src/
 │   ├── maps.js        # Map loading functions
 │   ├── levels.js      # Level loading functions
-│   └── routes/        # Express routes for content API
 ├── cli.js            # CLI tool
 └── index.js          # Main exports
 ```
