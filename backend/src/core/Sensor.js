@@ -3,8 +3,6 @@ import Grid from './Grid.js';
 import Agent from './Agent.js';
 import Parcel from './Parcel.js';
 import Crate from './Crate.js';
-import myClock from '../myClock.js';
-import { config } from '../config/config.js';
 import eventEmitter from 'events';
 import { watchProperty } from '../reactivity/watchProperty.js';
 
@@ -55,7 +53,7 @@ class Sensor {
             this.#sensingDirty = true;
         }
         // On others movements within my range (+1  to include agents moving out of my sensing area), emit sensing
-        else if ( Xy.distance(this.#me, who) <= (config.GAME.player.observation_distance + 1) ) {
+        else if ( Xy.distance(this.#me, who) <= (this.#grid.rules.player.observation_distance + 1) ) {
             this.#sensingDirty = true;
         }
     };
@@ -67,14 +65,14 @@ class Sensor {
 
     #parcelListener = ({ object: parcel }) => {
         if (!parcel) return;
-        if ( !( Xy.distance(this.#me, parcel) > config.GAME.player.observation_distance ) ) {
+        if ( !( Xy.distance(this.#me, parcel) > this.#grid.rules.player.observation_distance ) ) {
             this.#sensingDirty = true;
         }
     };
 
     #crateListener = ({ object: crate }) => {
         if (!crate) return;
-        if ( !( Xy.distance(this.#me, crate) > config.GAME.player.observation_distance ) ) {
+        if ( !( Xy.distance(this.#me, crate) > this.#grid.rules.player.observation_distance ) ) {
             this.#sensingDirty = true;
         }
     };
@@ -86,7 +84,7 @@ class Sensor {
             this.#sensingDirty = true;
             return;
         }
-        if ( !( Xy.distance(this.#me, object) > config.GAME.player.observation_distance ) ) {
+        if ( !( Xy.distance(this.#me, object) > this.#grid.rules.player.observation_distance ) ) {
             this.#sensingDirty = true;
         }
     };
@@ -111,7 +109,7 @@ class Sensor {
         this.#me = me;
 
         // On each frame
-        myClock.on('frame', () => {
+        grid.clock.on('frame', () => {
             // if dirty
             if (this.#sensingDirty) {
                 // start time
@@ -264,7 +262,7 @@ class Sensor {
         } );
 
         // if my position is undefined OR if unlimited observation_distance (-1), sense everything
-        if ( this.#me.x == undefined || this.#me.y == undefined || config.GAME.player.observation_distance == -1 ) {
+        if ( this.#me.x == undefined || this.#me.y == undefined || this.#grid.rules.player.observation_distance == -1 ) {
             // All tiles
             for ( let tile of this.#grid.tiles.getIterator() ) {
                 positions.push( {x: tile.x, y: tile.y} );
@@ -285,7 +283,7 @@ class Sensor {
             }
             // All layer objects, unfiltered
             collectLayers( null );
-            this.sensing = { frame: myClock.frame, positions, agents, parcels, crates, entities, self: buildSelf() };
+            this.sensing = { frame: this.#grid.clock.frame, positions, agents, parcels, crates, entities, self: buildSelf() };
             return;
         }
 
@@ -329,7 +327,7 @@ class Sensor {
             }
 
             // Add neighbors if within distance
-            if (dist < config.GAME.player.observation_distance) {
+            if (dist < this.#grid.rules.player.observation_distance) {
                 for (let i = 0; i < 4; i++) {
                     const nx = x + dx[i];
                     const ny = y + dy[i];
@@ -360,7 +358,7 @@ class Sensor {
             for (let a of this.#grid.agents.getByXy(pos)) {
                 if (a !== this.#me && !agents.find(ag => ag.id === a.id)) {
                     const dist = Xy.distance(a, this.#me);
-                    if (dist < config.GAME.player.observation_distance + 1) {
+                    if (dist < this.#grid.rules.player.observation_distance + 1) {
                         pushAgent( a );
                     }
                 }
@@ -373,7 +371,7 @@ class Sensor {
         const visible = new Set( positions.map( p => `${p.x},${p.y}` ) );
         collectLayers( visible );
 
-        this.sensing = { frame: myClock.frame, positions, agents, parcels, crates, entities, self: buildSelf() };
+        this.sensing = { frame: this.#grid.clock.frame, positions, agents, parcels, crates, entities, self: buildSelf() };
 
     }
 

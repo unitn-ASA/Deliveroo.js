@@ -1,5 +1,3 @@
-import { config } from '../config/config.js';
-
 /**
  * Pick up all free parcels on the agent tile.
  * @param {import('./Grid.js').default} grid
@@ -8,7 +6,7 @@ import { config } from '../config/config.js';
  */
 function pickUp(grid, agent) {
     const picked = [];
-    const capacity = config.GAME.player.capacity;
+    const capacity = grid.rules.player.capacity;
     // carryingParcels is a mutation-tracking Proxy (watchProperty): its `size`
     // getter throws on the proxy receiver, so count through iteration instead
     const carrying = Array.from(agent.carryingParcels).length;

@@ -1,5 +1,3 @@
-import { config } from '../../config/config.js';
-import myClock from '../../myClock.js';
 import Xy from '../Xy.js';
 
 const MOVEMENT_STEPS = 1;
@@ -125,7 +123,7 @@ async function stepByStep(agent, fromTile, toTile) {
     }
 
     for (let i = 0; i < MOVEMENT_STEPS; i++) {
-        await myClock.synch(config.GAME.player.movement_duration / MOVEMENT_STEPS);
+        await agent.grid.clock.synch(agent.grid.rules.player.movement_duration / MOVEMENT_STEPS);
         if (i < MOVEMENT_STEPS - 1) {
             agent.xy = new Xy({
                 x: (100 * agent.x + 100 * incr_x / MOVEMENT_STEPS) / 100,

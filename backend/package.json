@@ -31,7 +31,7 @@
     "build:swagger": "node scripts/generate-swagger.js",
     "predev": "npm run build:swagger",
     "dev": "nodemon --inspect -r dotenv/config index.js --",
-    "test": "node --test tests/e2e/*.test.mjs",
+    "test": "node --test tests/core/*.test.mjs tests/e2e/*.test.mjs",
     "prepack": "node scripts/generate-swagger.js && node scripts/generateGitRevision.js"
   },
   "repository": {

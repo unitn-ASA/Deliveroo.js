@@ -1,12 +1,20 @@
 import Grid from './core/Grid.js';
 import { config, configEmitter } from './config/config.js';
+import myClock from './myClock.js';
 import { pluginRegistry } from './plugins/runtime.js';
 import ParcelSpawnerPlugin from './plugins/builtins/ParcelSpawnerPlugin.js';
 import NPCSpawnerPlugin from './plugins/builtins/NPCSpawnerPlugin.js';
 
 
 
-const myGrid = new Grid(config.GAME.map.tiles);
+// The rules are read live through getters: `config.GAME` is replaced when an admin loads another game
+const myGrid = new Grid(config.GAME.map.tiles, {
+    clock: myClock,
+    rules: {
+        get player() { return config.GAME.player; },
+        get parcels() { return config.GAME.parcels; },
+    },
+});
 console.log(`myGrid.js: Grid initialized with map size ${myGrid.tiles.getMaxXy()} from game '${config.GAME.title}'`);
 
 configEmitter.on('GAME', async () => {

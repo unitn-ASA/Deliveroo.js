@@ -1,3 +1,9 @@
 import Clock from './core/Clock.js';
+import { config, configEmitter } from './config/config.js';
 
-export default new Clock();
+/** The server clock: its period follows the CLOCK configuration. */
+const myClock = new Clock({ base: Number( config.CLOCK ) });
+
+configEmitter.on( 'CLOCK', value => myClock.setBase( value ) );
+
+export default myClock;

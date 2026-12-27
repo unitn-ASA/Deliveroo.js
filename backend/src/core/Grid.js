@@ -3,10 +3,8 @@ import Agent from './Agent.js';
 import Parcel from './Parcel.js';
 import Crate from './Crate.js';
 import Xy from './Xy.js';
-import { config } from '../config/config.js';
 import EventEmitter from 'events';
 import Identity from './Identity.js';
-import myClock from '../myClock.js';
 import AgentsLayer from './AgentsLayer.js';
 import ParcelsLayer from './ParcelsLayer.js';
 import CratesLayer from './CratesLayer.js';
@@ -31,6 +29,15 @@ const mapLoadingSystem = new MapLoadingSystem();
  * @class Grid
  */
 /** @typedef {{mapLoaded: [Grid]}} GridLifecycleEvents */
+
+/**
+ * Rules of the game the grid applies, read live on every use: the server keeps a configuration
+ * object whose values an admin can change while the game runs.
+ * @typedef {object} GridRules
+ * @property {{ observation_distance: number, capacity: number, movement_duration: number, attributes: Record<string, number|string> }} player
+ * @property {{ decaying_event: import('@unitn-asa/deliveroo-js-sdk/types/IOClockEvent.js').IOClockEvent | 'infinite', reward_avg: number, reward_variance: number }} parcels
+ */
+
 
 class Grid {
 
@@ -70,11 +77,35 @@ class Grid {
 
 
 
+    /** @type {import('./Clock.js').default} */
+    #clock;
+    /** The clock that drives everything time-dependent in this world. */
+    get clock() { return this.#clock; }
+
+    /** @type {GridRules} */
+    #rules;
+    /** The rules of the game: player and parcels options, read live. @returns {GridRules} */
+    get rules() { return this.#rules; }
+
+    /** @type {() => number} */
+    #random;
+    /** Source of randomness in [0, 1), `Math.random` unless a seeded one is given. */
+    get random() { return this.#random; }
+
     /**
      * @constructor Grid
      * @param {string[]} map - Fixed-width map rows stored top-to-bottom
+     * @param {object} options
+     * @param {import('./Clock.js').default} options.clock - Clock driving the world: movement durations, parcel decay, sensing frames
+     * @param {GridRules} options.rules - Game rules, read live
+     * @param {() => number} [options.random] - Random numbers in [0, 1), for reproducible games
      */
-    constructor ( map = new Array(10).fill('0 '.repeat(9) + '0') ) {
+    constructor ( map = new Array(10).fill('0 '.repeat(9) + '0'), { clock, rules, random = Math.random } = /** @type {any} */ ({}) ) {
+        if ( ! clock || ! rules )
+            throw new Error( 'Grid needs a clock and the game rules: new Grid( map, { clock, rules } )' );
+        this.#clock = clock;
+        this.#rules = rules;
+        this.#random = random;
         this.#emitter.setMaxListeners(0);
 
         this.#tiles = new TilesLayer();
@@ -135,7 +166,7 @@ class Grid {
         // Seed the observable attributes from the game configuration. They
         // are set before the layer 'added' event, so provider plugins
         // observe them (and adopt seeded values they manage).
-        const seeds = Object.entries(config.GAME.player.attributes)
+        const seeds = Object.entries(this.#rules.player.attributes)
             .map( ( [kind, value] ) => ( { kind, value } ) );
         // movement_mode is just a seeded attribute: default to standard so
         // provider plugins can react to deviations from it
@@ -166,7 +197,7 @@ class Grid {
             .filter( t => ! t.locked )
         if ( tiles_unlocked.length > 0 ) {
             // Pick a random tile among unlocked and walkable tiles
-            const tile = tiles_unlocked.at( Math.floor( Math.random() * tiles_unlocked.length - 0.001 ) );
+            const tile = tiles_unlocked.at( Math.floor( this.#random() * tiles_unlocked.length - 0.001 ) );
             // Lock the tile
             tile.lock();
             // Set agent position
@@ -190,7 +221,7 @@ class Grid {
             return undefined;
 
         // Initial reward is computed here via the reward system, keeping Parcel agnostic of reward policy.
-        var parcel = this.#parcels.create( xy, null, rewardDecayingSystem.calculateReward() );
+        var parcel = this.#parcels.create( xy, null, rewardDecayingSystem.calculateReward( this.#rules.parcels, this.#random ) );
 
         parcel.emitter.once( 'expired', (...args) => {
             parcel.delete();
@@ -225,13 +256,13 @@ class Grid {
         // Set up decay listener on clock, delegating reward policy to the
         // system. 'infinite' is not a clock event: it means parcels never
         // decay, so no listener is registered at all
-        const decaying_event = config.GAME.parcels.decaying_event;
+        const decaying_event = this.#rules.parcels.decaying_event;
         if (decaying_event !== 'infinite') {
             const decayListener = () => rewardDecayingSystem.decayParcel(parcel);
-            myClock.on(decaying_event, decayListener);
+            this.#clock.on(decaying_event, decayListener);
             // Ensure we unsubscribe from clock events when parcel is deleted to prevent memory leaks
             parcel.emitter.once( 'deleted', () => {
-                myClock.off(decaying_event, decayListener);
+                this.#clock.off(decaying_event, decayListener);
             } );
         }
 

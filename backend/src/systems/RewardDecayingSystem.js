@@ -1,5 +1,3 @@
-import { config } from '../config/config.js';
-
 /**
  * RewardDecayingSystem provides parcel reward calculation and decay functions.
  * Minimal system - no tracking, no lifecycle methods.
@@ -8,19 +6,20 @@ class RewardDecayingSystem {
 
     /**
      * Calculate initial reward for a new parcel.
+     * @param {{ reward_avg: number, reward_variance: number }} parcelRules
+     * @param {() => number} random - Random numbers in [0, 1)
      * @param {number} [overrideReward] - Optional override value
      * @returns {number}
      */
-    calculateReward(overrideReward) {
+    calculateReward(parcelRules, random, overrideReward) {
         if (overrideReward !== undefined) {
             return overrideReward;
         }
 
-        const random = Math.random();
-        const variance = config.GAME.parcels.reward_variance;
-        const avg = config.GAME.parcels.reward_avg;
+        const variance = parcelRules.reward_variance;
+        const avg = parcelRules.reward_avg;
 
-        return Math.floor((random * variance * 2) + (avg - variance));
+        return Math.floor((random() * variance * 2) + (avg - variance));
     }
 
     /**

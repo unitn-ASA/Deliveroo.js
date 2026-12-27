@@ -1,5 +1,5 @@
 import EventEmitter from 'events';
-import { config, configEmitter } from '../config/config.js';
+import { nextTick } from '../utils/scheduling.js';
 
 
 
@@ -17,7 +17,7 @@ class Clock {
     /** @type {EventEmitter<{[K in IOClockEvent]: []}>} */
     #eventEmitter = new EventEmitter();
 
-    #base = Number( config.CLOCK ); // 40ms are 25frame/s
+    #base; // ms per frame: 40ms are 25frame/s
     #id;
     #ms = 0;
     #frame = 0;
@@ -31,17 +31,26 @@ class Clock {
     #ms1m = 0;
     #ms1h = 0;
 
-    constructor () {
+    /**
+     * @param {object} [options]
+     * @param {number} [options.base=50] - Frame period in ms (50 = 20 frames/s)
+     */
+    constructor ( { base = 50 } = {} ) {
+        this.#base = Number( base );
         // (node:77250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 5001 frame listeners added to [EventEmitter]. Use emitter.setMaxListeners() to increase limit
         // (Use `node --trace-warnings ...` to show where the warning was created)
         this.#eventEmitter.setMaxListeners(0);
         this.start();
-        // Listen to config changes
-        configEmitter.on('CLOCK', (value) => {
-            this.#base = Number( value );
-            this.stop();
-            this.start();
-        });
+    }
+
+    /**
+     * Change the frame period, restarting the clock on the new period.
+     * @param {number} base - Frame period in ms
+     */
+    setBase ( base ) {
+        this.#base = Number( base );
+        this.stop();
+        this.start();
     }
     
     /**
@@ -149,7 +158,7 @@ class Clock {
             }
             
             // Esegui immediatamente dopo che l'attuale ciclo di eventi è completato
-            process.nextTick( () => {
+            nextTick( () => {
                 this.#isSynch = false;
             } );
 

@@ -1,3 +1,4 @@
+import { nextTick, setImmediateOrTimeout } from '../utils/scheduling.js';
 
 /**
  * Postpone execution of a function so that it runs **at most once**
@@ -38,7 +39,7 @@ export function atNextTick(fn) {
         if (scheduled) return;
         scheduled = true;
 
-        process.nextTick(() => {
+        nextTick(() => {
             scheduled = false;
             fn(...lastArgs);
         });
@@ -65,7 +66,7 @@ export function atSetImmediate(fn) {
         if (scheduled) return;
         scheduled = true;
 
-        setImmediate(() => {
+        setImmediateOrTimeout(() => {
             scheduled = false;
             fn(...lastArgs);
         });

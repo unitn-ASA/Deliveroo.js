@@ -1,6 +1,4 @@
 import MovementModeComponentBase from '../MovementModeComponentBase.js';
-import { config } from '../../config/config.js';
-import myClock from '../../myClock.js';
 import { DELTAS, FORWARD } from '../../core/movement/directions.js';
 import * as worldRules from '../../core/movement/worldRules.js';
 
@@ -46,7 +44,7 @@ class RotationMovementComponent extends MovementModeComponentBase {
     }
 
     async #finishRotation(agent, newRotation) {
-        await myClock.synch(config.GAME.player.movement_duration);
+        await agent.grid.clock.synch(agent.grid.rules.player.movement_duration);
         agent.rotation = ((newRotation % 4) + 4) % 4;
         return agent.xy;
     }

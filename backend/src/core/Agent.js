@@ -2,7 +2,6 @@ import Xy from './Xy.js';
 import Grid from './Grid.js';
 import Tile from './Tile.js';
 import Parcel from './Parcel.js';
-import myClock from '../myClock.js';
 import Sensor from './Sensor.js';
 import Identity from './Identity.js';
 import { watchProperty } from '../reactivity/watchProperty.js';
@@ -156,7 +155,7 @@ class Agent extends SpatialObject {
         this.score = 0;
 
         // Create exclusive action wrapper (isDoing is managed internally via WeakMap)
-        this.#actionMutex = new ActionMutex(myClock, {
+        this.#actionMutex = new ActionMutex(grid.clock, {
             onConflict: () => {
                 this.addWarning('trying to do something without waiting for previous action to finish!');
             }
