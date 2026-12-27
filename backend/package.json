@@ -1,6 +1,6 @@
 {
   "name": "@unitn-asa/deliveroo-js-backend",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "description": "Deliveroo.js Development Kit - Autonomous Software Agents - 2023",
   "author": "Marco Robol <marco.robol@unitn.it>",
   "license": "ISC",
@@ -58,7 +58,7 @@
     "uid": "^2.0.1"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=22"
   },
   "publishConfig": {
     "access": "public"

@@ -1,6 +1,6 @@
 {
   "name": "@unitn-asa/deliveroo-js-webapp",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "private": true,
   "type": "module",
   "module": "es2022",
@@ -40,7 +40,7 @@
     "@rollup/rollup-linux-x64-gnu": "4.6.1"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=22"
   },
   "license": "ISC"
 }
