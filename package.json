@@ -21,8 +21,11 @@
     "dev-ui": "cd frontend && npm run dev",
     "dev-all": "npm run dev & npm run dev-ui",
     "docs": "typedoc && npm run docs -w @unitn-asa/deliveroo-js-sdk",
-    "publish:sdk": "npm version --workspace=@unitn-asa/deliveroo-js-sdk patch && npm publish --workspace=@unitn-asa/deliveroo-js-sdk",
-    "publish:pddl": "npm version --workspace=@unitn-asa/pddl-client patch && npm publish --workspace=@unitn-asa/pddl-client"
+    "release:bump:sdk": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-sdk",
+    "release:bump:assets": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-assets",
+    "release:bump:webapp": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-webapp",
+    "release:bump:backend": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-backend",
+    "release:bump:pddl": "npm version --no-git-tag-version -w @unitn-asa/pddl-client"
   },
   "repository": {
     "type": "git",

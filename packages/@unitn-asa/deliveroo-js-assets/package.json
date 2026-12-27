@@ -27,6 +27,11 @@
     "test": "echo \"No tests yet\""
   },
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/unitn-ASA/Deliveroo.js.git",
+    "directory": "packages/@unitn-asa/deliveroo-js-assets"
+  },
   "publishConfig": {
     "access": "public"
   },

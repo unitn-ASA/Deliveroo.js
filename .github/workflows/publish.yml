@@ -1,0 +1,179 @@
+# Stages one npm package for publishing when its release tag is pushed, with npm Trusted Publishing
+# (OIDC): no npm token is stored in the repository, and nothing becomes public until a maintainer
+# approves the staged version with 2FA.
+#
+# Release flow, one package at a time:
+#   1. bump the version, commit it, and merge into main:
+#        npm run release:bump:sdk -- patch       (or minor, major, x.y.z)
+#        npm run release:bump:assets -- patch
+#        npm run release:bump:webapp -- patch
+#        npm run release:bump:pddl -- patch
+#        npm run release:bump:backend -- patch   (the backend is not published, so no tag is needed)
+#   2. on main, tag the merged commit "<npm package name>@<version>" and push the tag:
+#        git tag @unitn-asa/deliveroo-js-sdk@3.0.4 && git push origin @unitn-asa/deliveroo-js-sdk@3.0.4
+#      (the webapp workspace is published as @unitn-asa/deliveroo-js-webapp-dist, so tag it with that name)
+#   3. this workflow stages the package. Approve it from your machine, with 2FA:
+#        npm stage list @unitn-asa/deliveroo-js-sdk
+#        npm stage approve <stage-id>
+#      (or on npmjs.com, in the package's "Staged Packages" tab)
+#
+# The job refuses to stage if the package.json version does not match the tag, or if the tagged
+# commit is not in main, before staging anything. Delete a wrong tag with `git push --delete origin <tag>`.
+#
+# One-time setup, for each package on npmjs.com (Settings > Trusted Publisher > GitHub Actions):
+#   Organization or user: unitn-ASA   Repository: Deliveroo.js   Workflow filename: publish.yml
+#   Environment name: (leave empty)   Allowed actions: only "npm stage publish" (leave "npm publish" off)
+# Then, under Settings > Publishing access, select "Require two-factor authentication and disallow tokens".
+# A new trusted publisher must complete its first successful publish within 2 days, or it expires.
+name: Stage npm release
+
+on:
+  push:
+    tags:
+      - '@unitn-asa/deliveroo-js-sdk@*'
+      - '@unitn-asa/deliveroo-js-assets@*'
+      - '@unitn-asa/deliveroo-js-webapp-dist@*'
+      - '@unitn-asa/pddl-client@*'
+
+permissions:
+  contents: read
+  id-token: write # lets npm exchange the workflow identity for a short-lived credential
+
+concurrency:
+  group: publish-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all branches, to check the tag is in main
+
+      - name: Resolve package from tag
+        id: resolve
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          NAME="${TAG%@*}"
+          VERSION="${TAG##*@}"
+
+          # name -> package.json folder, npm workspace, folder to stage, build and test steps
+          case "$NAME" in
+            @unitn-asa/deliveroo-js-sdk)
+              DIR=packages/@unitn-asa/deliveroo-js-sdk
+              WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=true ;;
+            @unitn-asa/deliveroo-js-assets)
+              DIR=packages/@unitn-asa/deliveroo-js-assets
+              WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=false ;;
+            @unitn-asa/deliveroo-js-webapp-dist)
+              # staged from the frontend build output, whose postbuild renames the package
+              DIR=frontend
+              WORKSPACE=@unitn-asa/deliveroo-js-webapp; PUBLISH_DIR=frontend/dist; BUILD=true; TEST=false ;;
+            @unitn-asa/pddl-client)
+              DIR=packages/@unitn-asa/pddl-client
+              WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=false ;;
+            *)
+              echo "::error::No publish rule for package '$NAME' (tag '$TAG')"; exit 1 ;;
+          esac
+
+          FILE_VERSION="$(node -p "require('./$DIR/package.json').version")"
+          if [ "$FILE_VERSION" != "$VERSION" ]; then
+            echo "::error::Tag says $VERSION but $DIR/package.json says $FILE_VERSION. Bump the version, merge into main, and tag again."
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit $GITHUB_SHA is not in main. Merge it first and tag the merged commit."
+            exit 1
+          fi
+
+          {
+            echo "name=$NAME"
+            echo "version=$VERSION"
+            echo "workspace=$WORKSPACE"
+            echo "publish_dir=$PUBLISH_DIR"
+            echo "build=$BUILD"
+            echo "test=$TEST"
+          } >> "$GITHUB_OUTPUT"
+
+      # npm view only sees approved versions. A version that is staged but not yet approved is
+      # refused by npm itself ("staged and published versions share the same version index").
+      - name: Check whether this version is already on npm
+        id: published
+        env:
+          NAME: ${{ steps.resolve.outputs.name }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already published, nothing to do."
+            echo "already=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.published.outputs.already != 'true'
+        with:
+          node-version: '22.x'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (npm stage needs 11.15.0 or newer)
+        if: steps.published.outputs.already != 'true'
+        run: npm install -g "npm@^11.15.0"
+
+      - name: Install system dependencies for canvas
+        if: steps.published.outputs.already != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
+
+      - name: Install dependencies
+        if: steps.published.outputs.already != 'true'
+        run: npm ci
+
+      - name: Test
+        if: steps.published.outputs.already != 'true' && steps.resolve.outputs.test == 'true'
+        env:
+          WORKSPACE: ${{ steps.resolve.outputs.workspace }}
+        run: npm test --workspace="$WORKSPACE"
+
+      - name: Build
+        if: steps.published.outputs.already != 'true' && steps.resolve.outputs.build == 'true'
+        env:
+          NAME: ${{ steps.resolve.outputs.name }}
+          WORKSPACE: ${{ steps.resolve.outputs.workspace }}
+          PUBLISH_DIR: ${{ steps.resolve.outputs.publish_dir }}
+        run: |
+          npm run build --workspace="$WORKSPACE"
+          PUBLISHED_NAME="$(node -p "require('./$PUBLISH_DIR/package.json').name")"
+          if [ "$PUBLISHED_NAME" != "$NAME" ]; then
+            echo "::error::Build produced package '$PUBLISHED_NAME', expected '$NAME'."
+            exit 1
+          fi
+
+      # `npm stage` is unaware of workspaces and packs the current directory, so run it inside the folder.
+      - name: Stage for publishing
+        if: steps.published.outputs.already != 'true'
+        working-directory: ${{ steps.resolve.outputs.publish_dir }}
+        run: npm stage publish . --access public
+
+      - name: How to approve
+        if: steps.published.outputs.already != 'true'
+        env:
+          NAME: ${{ steps.resolve.outputs.name }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          {
+            echo "### $NAME@$VERSION is staged, not public yet"
+            echo
+            echo "Approve it with 2FA from your machine:"
+            echo
+            echo '```'
+            echo "npm stage list $NAME"
+            echo "npm stage approve <stage-id>"
+            echo '```'
+            echo
+            echo "or on npmjs.com, in the package's Staged Packages tab."
+          } >> "$GITHUB_STEP_SUMMARY"
