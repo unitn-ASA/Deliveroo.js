@@ -41,3 +41,13 @@ test('GET /api reports the versions of the packages the server runs with, by ful
     }
     assert.equal(res.body.packageVersion, res.body.packages['@unitn-asa/deliveroo-js-backend']);
 });
+
+test('no folder of the machine is served: the old /ftp listing of the parent folder is gone', async () => {
+    const res = await fetch(`${server.baseUrl}/ftp/`);
+    assert.equal(res.status, 404);
+});
+
+test('the API documentation page is served when swagger-ui-express is installed', async () => {
+    const res = await fetch(`${server.baseUrl}/api-docs/`);
+    assert.equal(res.status, 200);
+});

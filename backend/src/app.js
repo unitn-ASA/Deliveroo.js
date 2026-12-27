@@ -4,8 +4,6 @@ import fs from 'fs';
 import Path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import serveIndex from 'serve-index';
-import swaggerUi from 'swagger-ui-express';
 import { pluginRegistry } from './plugins/runtime.js';
 
 const app = express();
@@ -27,12 +25,6 @@ const __dirname = Path.dirname(__filename);
 /**
  * Serve front-end static files
  */
-
-// Serve URLs like /ftp/thing as public/ftp/thing
-// The express.static serves the file contents
-// The serveIndex is this module serving the directory
-app.use('/ftp', serveIndex('../', {'icons': true}));
-app.use('/ftp', express.static('../'));
 
 // Local monorepo build of frontend
 app.use( '/',
@@ -81,21 +73,28 @@ try {
         paths: {},
     };
 }
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-    customSiteTitle: 'Deliveroo.js API Documentation',
-    customCss: '.swagger-ui .topbar { display: none }',
-}));
+// swagger-ui-express (and its 11 MB swagger-ui-dist) is an optional dependency: without it the server runs the same
+// and only /api-docs answers 404, which is what a lean install (e.g. a browser sandbox) wants
+/** @type {typeof import('swagger-ui-express') | undefined} */
+let swaggerUi;
+try {
+    swaggerUi = (await import('swagger-ui-express')).default;
+} catch {
+    console.warn( "API documentation page unavailable: the optional dependency 'swagger-ui-express' is not installed" );
+}
+if ( swaggerUi ) {
+    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+        customSiteTitle: 'Deliveroo.js API Documentation',
+        customCss: '.swagger-ui .topbar { display: none }',
+    }));
+}
 
-// Serve TypeDoc documentation: SDK docs for agent developers, mounted before /docs to take precedence
-app.use('/docs/sdk', express.static(Path.join(__dirname, '..', 'docs', 'typedoc-sdk'), {
-    dotfiles: 'ignore',
-    index: 'index.html'
-}));
-// Developer docs (all packages)
-app.use('/docs', express.static(Path.join(__dirname, '..', 'docs', 'typedoc'), {
-    dotfiles: 'ignore',
-    index: 'index.html'
-}));
+// Serve TypeDoc documentation, when it has been built (the published package does not ship it):
+// SDK docs for agent developers, mounted before /docs to take precedence, then the developer docs of all packages
+for ( const [ route, folder ] of [ ['/docs/sdk', 'typedoc-sdk'], ['/docs', 'typedoc'] ] ) {
+    const directory = Path.join(__dirname, '..', 'docs', folder);
+    if ( fs.existsSync(directory) ) app.use(route, express.static(directory, { dotfiles: 'ignore', index: 'index.html' }));
+}
 
 
 

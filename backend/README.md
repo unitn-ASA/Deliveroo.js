@@ -14,6 +14,8 @@ npx @unitn-asa/deliveroo-js-backend --game ./my-game.json          # or a game f
 
 It starts from any folder (a game file path is resolved from the folder you run it in; without `--game` a random game is chosen).
 
+`swagger-ui-express`, which serves the `/api-docs` page and brings 12 MB of `swagger-ui-dist`, is an optional dependency: `npm install --omit=optional` (or `npx --omit=optional …`) skips it and the server runs the same, only without that page.
+
 ## Commands
 
 Install dependencies from the repository root (`npm install`), then from this folder:

@@ -52,10 +52,11 @@
     "argparse": "^2.0.1",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.0",
-    "serve-index": "^1.9.1",
     "socket.io": "^4.4.1",
-    "swagger-ui-express": "^5.0.1",
     "uid": "^2.0.1"
+  },
+  "optionalDependencies": {
+    "swagger-ui-express": "^5.0.1"
   },
   "engines": {
     "node": ">=22"
