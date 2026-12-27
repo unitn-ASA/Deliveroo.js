@@ -1,6 +1,6 @@
 {
   "name": "@unitn-asa/deliveroo-js-assets",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Game assets (maps, games) for Deliveroo.js",
   "author": "Marco Robol <marco.robol@unitn.it>",
   "type": "module",
