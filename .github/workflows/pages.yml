@@ -33,7 +33,7 @@ jobs:
           node-version: '22.x'
           cache: npm
 
-      # TypeDoc only reads the sources: native install scripts (e.g. canvas) are not needed
+      # TypeDoc only reads the sources: install scripts are not needed
       - name: Install dependencies
         run: npm ci --ignore-scripts
 

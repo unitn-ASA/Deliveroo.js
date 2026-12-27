@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import commonjs from 'vite-plugin-commonjs'
 import { execSync } from 'child_process';
 import fs from 'fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
 
 /**
  * https://v2.vitejs.dev/config/#define
@@ -33,6 +35,9 @@ const packageVersions = {
   '@unitn-asa/deliveroo-js-assets': monorepoVersion('deliveroo-js-assets'),
 };
 
+/** Folder of the games shipped in @unitn-asa/deliveroo-js-assets, imported by the levels list (alias @games). */
+const gamesDir = path.join( path.dirname( createRequire(import.meta.url).resolve('@unitn-asa/deliveroo-js-assets') ), 'assets', 'games' );
+
 // https://vitejs.dev/config/
 // https://vite.dev/guide/dep-pre-bundling#monorepos-and-linked-dependencies
 export default defineConfig( () => {
@@ -57,7 +62,8 @@ export default defineConfig( () => {
     ],
     resolve: {
       alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url))
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@games': gamesDir
       }
     },
     server: {

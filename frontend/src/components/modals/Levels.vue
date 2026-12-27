@@ -6,8 +6,8 @@
     import Modal from './Modal.vue';
     import GameOptions from './GameOptions.vue';
 
-    // @ts-ignore
-    var HOST = import.meta.env.VITE_SOCKET_IO_HOST || window.location.origin;
+    // The games shipped in @unitn-asa/deliveroo-js-assets, bundled with the webapp (lazy chunks, loaded on demand)
+    const gameFiles = import.meta.glob('@games/*.json', { import: 'default' });
 
     /** @type {import('vue').Ref<import('@unitn-asa/deliveroo-js-sdk/client').IOGameOptions[]>} */
     const levels = ref([]);
@@ -60,10 +60,9 @@
         }
     }
 
-    fetch(HOST + "/api/games")
-    .then( res => res.json() )
-    .then( data => {
-        levels.value = data;
+    Promise.all( Object.values(gameFiles).map( load => load() ) )
+    .then( games => {
+        levels.value = games;
     })
 
     function exportMap() {
