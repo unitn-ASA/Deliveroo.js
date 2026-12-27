@@ -1,7 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import myClock from '../../myClock.js';
-import { config } from '../../config/config.js';
-import { actionHooks } from '../../core/actions/ActionHooks.js';
 import EntityLayer from '../../core/EntityLayer.js';
 
 /** Battery-spawner tile type owned by this plugin */
@@ -29,6 +26,11 @@ class EnergyPlugin extends PluginBase {
 
     /** @type {import('../../core/Grid.js').default | null} */
     #grid = null;
+
+    /** @returns {import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IOEnergyPluginOptions} the energy options of the game, read live */
+    #energy() {
+        return /** @type {any} */ (this.#grid?.rules.energy);
+    }
 
     /** @type {EntityLayer} plugin-owned battery entities */
     #batteries = new EntityLayer({
@@ -85,17 +87,17 @@ class EnergyPlugin extends PluginBase {
         grid.emitter.on('mapLoaded', this.#mapLoadedListener);
 
         // Action hooks: gates and costs around the invariant core actions
-        actionHooks.beforeMove('energy', 10, (ctx) => this.#gateMove(ctx));
-        actionHooks.afterMove('energy', 10, (ctx) => this.#spend(ctx.agent, config.GAME.energy.move_cost));
-        actionHooks.pickup('energy', 10, (ctx) => this.#pickBattery(ctx));
-        actionHooks.afterPickup('energy', 10, (ctx) => {
+        grid.actionHooks.beforeMove('energy', 10, (ctx) => this.#gateMove(ctx));
+        grid.actionHooks.afterMove('energy', 10, (ctx) => this.#spend(ctx.agent, this.#energy().move_cost));
+        grid.actionHooks.pickup('energy', 10, (ctx) => this.#pickBattery(ctx));
+        grid.actionHooks.afterPickup('energy', 10, (ctx) => {
             if (Array.isArray(ctx.result) && ctx.result.length > 0) {
-                this.#spend(ctx.agent, config.GAME.energy.pickup_cost);
+                this.#spend(ctx.agent, this.#energy().pickup_cost);
             }
         });
-        actionHooks.afterPutdown('energy', 10, (ctx) => {
+        grid.actionHooks.afterPutdown('energy', 10, (ctx) => {
             if (Array.isArray(ctx.result) && ctx.result.length > 0) {
-                this.#spend(ctx.agent, config.GAME.energy.putdown_cost);
+                this.#spend(ctx.agent, this.#energy().putdown_cost);
             }
         });
 
@@ -120,22 +122,22 @@ class EnergyPlugin extends PluginBase {
         const grid = context.grid;
 
         if (this.#batteryTick && this.#batteryEvent) {
-            myClock.off(this.#batteryEvent, this.#batteryTick);
+            grid.clock.off(this.#batteryEvent, this.#batteryTick);
         }
         this.#batteryTick = null;
         this.#batteryEvent = null;
 
         if (this.#rechargeTick && this.#rechargeEvent) {
-            myClock.off(this.#rechargeEvent, this.#rechargeTick);
+            grid.clock.off(this.#rechargeEvent, this.#rechargeTick);
         }
         this.#rechargeTick = null;
         this.#rechargeEvent = null;
 
-        actionHooks.offBeforeMove('energy');
-        actionHooks.offAfterMove('energy');
-        actionHooks.offPickup('energy');
-        actionHooks.offAfterPickup('energy');
-        actionHooks.offAfterPutdown('energy');
+        grid.actionHooks.offBeforeMove('energy');
+        grid.actionHooks.offAfterMove('energy');
+        grid.actionHooks.offPickup('energy');
+        grid.actionHooks.offAfterPickup('energy');
+        grid.actionHooks.offAfterPutdown('energy');
 
         grid.agents.offChanged(this.#agentCreatedListener);
         grid.emitter.off('mapLoaded', this.#mapLoadedListener);
@@ -157,7 +159,7 @@ class EnergyPlugin extends PluginBase {
      * @param {import('../../core/actions/ActionHooks.js').MoveHookContext} ctx
      */
     #gateMove({ agent }) {
-        const energy = config.GAME.energy;
+        const energy = this.#energy();
         const value = Number(agent.attributes.get('energy')?.value ?? energy.initial);
         if (value < energy.move_cost) {
             return false;
@@ -172,7 +174,7 @@ class EnergyPlugin extends PluginBase {
         const battery = xy && this.#batteries.getOneByXy(xy);
         if (!battery) return undefined;
         battery.delete();
-        const initial = config.GAME.energy.initial;
+        const initial = this.#energy().initial;
         this.#setEnergy(agent, initial, initial);
         return { collected: 'battery' };
     }
@@ -182,7 +184,7 @@ class EnergyPlugin extends PluginBase {
      * @param {import('../../core/Agent.js').default} agent
      */
     #initAgent(agent) {
-        const energy = config.GAME.energy;
+        const energy = this.#energy();
         // A configuration seed, when present, is adopted as the initial value
         const seeded = agent.attributes.get('energy');
         const initial = Number(seeded?.value ?? energy.initial);
@@ -200,7 +202,7 @@ class EnergyPlugin extends PluginBase {
         const current = agent.attributes.get('energy');
         const next = {
             value,
-            max: max ?? current?.max ?? config.GAME.energy.initial
+            max: max ?? current?.max ?? this.#energy().initial
         };
         agent.attributes.set('energy', next.value, next.max);
     }
@@ -234,13 +236,13 @@ class EnergyPlugin extends PluginBase {
      * @returns {void}
      */
     #scheduleBatteries() {
-        const scheduledEvent = config.GAME.energy.batteries_generation_event;
+        const scheduledEvent = this.#energy().batteries_generation_event;
         if (scheduledEvent === 'infinite') {
             this.#batteryEvent = null;
             return;
         }
         this.#batteryEvent = scheduledEvent;
-        myClock.once(this.#batteryEvent, this.#batteryTick);
+        this.#grid?.clock.once(this.#batteryEvent, this.#batteryTick);
     }
 
     /**
@@ -248,13 +250,13 @@ class EnergyPlugin extends PluginBase {
      * @returns {void}
      */
     #scheduleRecharge() {
-        const scheduledEvent = config.GAME.energy.recharge_event;
+        const scheduledEvent = this.#energy().recharge_event;
         if (scheduledEvent === 'infinite') {
             this.#rechargeEvent = null;
             return;
         }
         this.#rechargeEvent = scheduledEvent;
-        myClock.once(this.#rechargeEvent, this.#rechargeTick);
+        this.#grid?.clock.once(this.#rechargeEvent, this.#rechargeTick);
     }
 
     /**
@@ -269,7 +271,7 @@ class EnergyPlugin extends PluginBase {
      * @returns {void}
      */
     #rechargeAndSchedule() {
-        const energy = config.GAME.energy;
+        const energy = this.#energy();
         for (const agent of this.#grid?.agents.getIterator() ?? []) {
             const state = agent.attributes.get('energy');
             if (state) {

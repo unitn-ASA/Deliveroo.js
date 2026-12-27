@@ -1,5 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import { config, configEmitter } from '../../config/config.js';
 import Identity from '../../core/Identity.js';
 import RandomWalk from '../../npc/RandomWalk.js';
 import IntelligentCollector from '../../npc/IntelligentCollector.js';
@@ -39,10 +38,10 @@ class NPCSpawnerPlugin extends PluginBase {
     async init(context) {
         this.#grid = context.grid;
         this.#onGameChanged = () => {
-            void this.#applyOptions(context, config.GAME.npcs || []);
+            void this.#applyOptions(context, context.grid.rules.npcs || []);
         };
-        configEmitter.on('GAME', this.#onGameChanged);
-        await this.#applyOptions(context, config.GAME.npcs || []);
+        context.grid.emitter.on('rulesChanged', this.#onGameChanged);
+        await this.#applyOptions(context, context.grid.rules.npcs || []);
         console.log(`[NPCSpawnerPlugin] ${this.#npcs.size} NPC(s) running`);
         return true;
     }
@@ -52,9 +51,8 @@ class NPCSpawnerPlugin extends PluginBase {
      * @returns {Promise<boolean>}
      */
     async shutdown(context) {
-        void context;
         if (this.#onGameChanged) {
-            configEmitter.off('GAME', this.#onGameChanged);
+            context.grid.emitter.off('rulesChanged', this.#onGameChanged);
             this.#onGameChanged = null;
         }
         this.#grid = null;

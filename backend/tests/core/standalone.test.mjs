@@ -40,10 +40,23 @@ const MAP = ['3 3 3 3 ', '3 3 3 3 ', '3 2 3 3 ', '3 3 3 3 '];
 /** @returns {import('../../src/core/Grid.js').GridRules} */
 const rules = () => ({
     player: { movement_duration: 10, observation_distance: 5, capacity: 5, attributes: {} },
-    parcels: { decaying_event: 'infinite', reward_avg: 30, reward_variance: 0 },
+    parcels: { generation_event: 'infinite', decaying_event: 'infinite', max: 5, reward_avg: 30, reward_variance: 0 },
 });
 /** Deterministic pseudo-random sequence in [0, 1) */
 const seeded = (seed) => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+test('plugins, NPCs and the game factory use the clock, rules and registry of their own game, not the server singletons', () => {
+    const offenders = [];
+    for (const folder of ['plugins', 'npc', 'game'])
+        for (const file of sources(path.join(src, folder))) {
+            const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+            const rel = path.relative(src, file);
+            if (/config\/config\.js|myClock\.js|myGrid\.js/.test(code)) offenders.push(`${rel}: imports config, myClock or myGrid`);
+            if (/plugins\/runtime\.js|from '\.\.?\/runtime\.js'/.test(code) && !rel.endsWith('runtime.js'))
+                offenders.push(`${rel}: imports the shared plugin registry`);
+        }
+    assert.deepEqual(offenders, []);
+});
 
 test('a grid needs a clock and the rules', () => {
     assert.throws(() => new Grid(MAP), /needs a clock and the game rules/);

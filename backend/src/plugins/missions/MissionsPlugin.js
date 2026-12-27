@@ -1,6 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import { config, configEmitter } from '../../config/config.js';
-import { pluginRegistry } from '../runtime.js';
 import MissionBase from './MissionBase.js';
 import { createMission } from './handlers/index.js';
 
@@ -24,13 +22,20 @@ class MissionsPlugin extends PluginBase {
     /** @type {string | null} title of the game the current script was instantiated from */
     #missionsGameTitle = null;
 
+    /** @type {import('../../core/Grid.js').default | null} */
+    #grid = null;
+
+    /** @type {import('../PluginRegistry.js').default | null} */
+    #registry = null;
+
     /** @type {() => void} */
     #onGameChanged = () => {
-        const script = Array.isArray(config.GAME.missions) ? config.GAME.missions : [];
+        const rules = /** @type {import('../../core/Grid.js').default} */ (this.#grid).rules;
+        const script = Array.isArray(rules.missions) ? rules.missions : [];
         // A new game re-instantiates the missions even when it carries no
         // script of its own (the array reference would be unchanged): a map
         // without missions must not inherit the missions of the previous map
-        if (script === this.#missionsScript && config.GAME.title === this.#missionsGameTitle) {
+        if (script === this.#missionsScript && rules.title === this.#missionsGameTitle) {
             return;
         }
         void this.#instantiate(script);
@@ -50,10 +55,12 @@ class MissionsPlugin extends PluginBase {
      * @returns {Promise<boolean>}
      */
     async init(context) {
-        const script = Array.isArray(config.GAME.missions) ? config.GAME.missions : [];
+        this.#grid = context.grid;
+        this.#registry = context.registry;
+        const script = Array.isArray(context.grid.rules.missions) ? context.grid.rules.missions : [];
         this.#missionsScript = script;
         await this.#instantiate(script);
-        configEmitter.on('GAME', this.#onGameChanged);
+        context.grid.emitter.on('rulesChanged', this.#onGameChanged);
 
         console.log(`[Missions] Started with ${this.#missions.length} mission(s) from the game script`);
         return true;
@@ -64,10 +71,11 @@ class MissionsPlugin extends PluginBase {
      * @returns {Promise<boolean>}
      */
     async shutdown(context) {
-        void context;
-        configEmitter.off('GAME', this.#onGameChanged);
+        context.grid.emitter.off('rulesChanged', this.#onGameChanged);
 
         await this.#disposeMissions();
+        this.#grid = null;
+        this.#registry = null;
         this.#missionsScript = null;
         this.#missionsGameTitle = null;
         console.log('[Missions] Stopped');
@@ -85,11 +93,11 @@ class MissionsPlugin extends PluginBase {
         await this.#disposeMissions();
 
         this.#missionsScript = script;
-        this.#missionsGameTitle = config.GAME.title;
+        this.#missionsGameTitle = this.#grid?.rules.title ?? null;
         script.forEach((descriptor, index) => {
             try {
                 const mission = createMission(descriptor, index);
-                pluginRegistry.register(mission);
+                this.#registry?.register(mission);
                 this.#missions.push(mission);
             } catch (error) {
                 console.warn(`⚠️ [Missions] Skipping invalid mission at index ${index}: ${error.message}`);
@@ -97,7 +105,7 @@ class MissionsPlugin extends PluginBase {
         });
 
         for (const mission of this.#missions) {
-            const started = await pluginRegistry.start(mission.id);
+            const started = await this.#registry?.start(mission.id);
             if (!started) {
                 console.warn(`⚠️ [Missions] ${mission.type}#${mission.index} failed to start: ${mission.lastError ?? 'unknown error'}`);
             }
@@ -112,7 +120,7 @@ class MissionsPlugin extends PluginBase {
     async #disposeMissions() {
         for (const mission of this.#missions) {
             try {
-                await pluginRegistry.unregister(mission.id);
+                await this.#registry?.unregister(mission.id);
             } catch (error) {
                 console.warn(`⚠️ [Missions] ${mission.type}#${mission.index} dispose failed: ${error.message}`);
             }

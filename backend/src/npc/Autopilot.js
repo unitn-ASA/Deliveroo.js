@@ -28,6 +28,12 @@ class Autopilot {
     /** @type {boolean} */
     stopRequested = false;
 
+    /** @type {AbortController} */
+    #stopController = new AbortController();
+
+    /** Aborted by stop(): whatever the autopilot waits for (a clock event, a delay) ends right away, so it never stays parked on an event that will not come. */
+    get stopSignal() { return this.#stopController.signal; }
+
     /**
      * Start controlling an agent.
      * @param {Agent} [agent]
@@ -40,6 +46,7 @@ class Autopilot {
         if ( ! agent )
             throw new Error('Autopilot.start(): an agent is required');
         this.agent = agent;
+        this.#stopController = new AbortController();
         // start
         this.running = true;
         this.completedPromise = this.execute ()
@@ -55,6 +62,7 @@ class Autopilot {
      */
     async stop() {
         this.stopRequested = true;
+        this.#stopController.abort();
         await this.completedPromise.finally( () => {
             this.stopRequested = false;
         } );

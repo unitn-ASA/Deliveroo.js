@@ -236,11 +236,4 @@ class ActionHooks {
 
 }
 
-/**
- * Shared singleton so the standard agent components and provider plugins
- * resolve the same pipeline without import cycles.
- * @type {ActionHooks}
- */
-const actionHooks = new ActionHooks();
-
-export { actionHooks, ActionHooks };
+export { ActionHooks };

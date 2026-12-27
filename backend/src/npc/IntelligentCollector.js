@@ -1,7 +1,6 @@
-import timersPromises from 'timers/promises';
+import { yieldToEventLoop } from '../utils/scheduling.js';
 import Autopilot from './Autopilot.js';
 import Xy from '../core/Xy.js';
-import { config } from '../config/config.js';
 import waitForMovingEvent from './waitForMovingEvent.js';
 
 /** @typedef {import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IONpcsOptions} IONpcsOptions */
@@ -49,8 +48,11 @@ class IntelligentCollector extends Autopilot {
         /** @type {Map<string, number>} Unreachable targets ("x,y") -> expiry timestamp (ms) */
         this.unreachable = new Map();
 
-        /** @type {number} NPC capacity (default to infinite) */
-        this.capacity = config?.GAME?.player?.capacity || -1;
+    }
+
+    /** @returns {number} NPC capacity, read live from the game rules (-1 for infinite) */
+    get capacity() {
+        return this.agent?.grid.rules.player.capacity || -1;
     }
 
     /**
@@ -65,11 +67,11 @@ class IntelligentCollector extends Autopilot {
             try {
                 await this.makeDecision();
                 // Wait before next action
-                await waitForMovingEvent(this.options.moving_event);
+                await waitForMovingEvent(this.options.moving_event, this.agent.grid.clock, this.stopSignal);
             } catch (e) {
                 console.error('[IntelligentCollector] Error in execute loop:', e);
                 // Handle any errors and continue
-                await timersPromises.setImmediate();
+                await yieldToEventLoop();
             }
         }
     }
@@ -170,8 +172,8 @@ class IntelligentCollector extends Autopilot {
                     // blocking each other, so they don't retry in lockstep
                     this.currentPath = [];
                     this.currentTarget = null;
-                    const movementDuration = Number(config.GAME.player.movement_duration) || 50;
-                    await timersPromises.setTimeout( movementDuration * (1 + Math.random() * 2) );
+                    const movementDuration = Number(this.agent.grid.rules.player.movement_duration) || 50;
+                    await this.agent.grid.clock.sleep( movementDuration * (1 + this.agent.grid.random() * 2), this.stopSignal );
                 }
                 return;
             }
@@ -243,7 +245,7 @@ class IntelligentCollector extends Autopilot {
         // soon): skip it briefly. Otherwise it is truly unreachable.
         const blockedByAgents = this.findPath(agent.x, agent.y, targetX, targetY).length > 0;
         const ttl = blockedByAgents ? BLOCKED_TTL_MS : UNREACHABLE_TTL_MS;
-        this.unreachable.set(`${targetX},${targetY}`, Date.now() + ttl);
+        this.unreachable.set(`${targetX},${targetY}`, this.agent.grid.clock.ms + ttl);
         this.currentTarget = null;
     }
 
@@ -258,7 +260,7 @@ class IntelligentCollector extends Autopilot {
         const key = `${x},${y}`;
         const expiresAt = this.unreachable.get(key);
         if (expiresAt === undefined) return false;
-        if (expiresAt <= Date.now()) {
+        if (expiresAt <= this.agent.grid.clock.ms) {
             this.unreachable.delete(key);
             return false;
         }
@@ -543,7 +545,7 @@ class IntelligentCollector extends Autopilot {
             // All tiles visited, reset and start over
             this.visitedTiles.clear();
             // Make a random move
-            const index = Math.floor(Math.random() * 4);
+            const index = Math.floor(this.agent.grid.random() * 4);
             await agent.commands.execute(actions[index], {}, false);
         }
     }

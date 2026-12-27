@@ -1,6 +1,4 @@
-import { communicationsHub } from '../../ioServer/communicationsHub.js';
 import PluginBase from '../PluginBase.js';
-import { actionHooks } from '../../core/actions/ActionHooks.js';
 
 /**
  * Identity the missions announcements are sent from.
@@ -90,6 +88,8 @@ class MissionBase extends PluginBase {
         this.announce = descriptor.announce ?? true;
         this.index = index;
         this.grid = null;
+        /** @type {import('../../ioServer/communicationsHub.js').CommunicationsHub | null} */
+        this.communications = null;
         const startAfter = Number(descriptor.startAfter ?? 0);
         this.startAfterMs = Number.isFinite(startAfter) && startAfter > 0 ? Math.floor(startAfter * 1000) : 0;
 
@@ -122,6 +122,7 @@ class MissionBase extends PluginBase {
     /** @param {import('../PluginBase.js').PluginContext} context */
     async init(context) {
         this.grid = context.grid;
+        this.communications = context.communications;
         this.grid.emitter.on('tournament:round_started', this.#roundStartedListener);
         this.start(() => this.#announceStart());
         return true;
@@ -133,6 +134,7 @@ class MissionBase extends PluginBase {
         this.grid?.emitter.off('tournament:round_started', this.#roundStartedListener);
         this.dispose();
         this.grid = null;
+        this.communications = null;
         return true;
     }
 
@@ -152,7 +154,7 @@ class MissionBase extends PluginBase {
             return;
         }
         this.startsAt = Date.now() + this.startAfterMs;
-        this.startTimer = setTimeout(() => this.#begin(onStarted), this.startAfterMs);
+        this.startTimer = this.grid.clock.setTimeout(() => this.#begin(onStarted), this.startAfterMs);
         this.startTimer.unref?.();
     }
 
@@ -169,7 +171,7 @@ class MissionBase extends PluginBase {
 
     #clearStartTimer() {
         if (this.startTimer) {
-            clearTimeout(this.startTimer);
+            this.grid?.clock.clearTimeout(this.startTimer);
             this.startTimer = null;
         }
         this.startsAt = null;
@@ -194,7 +196,7 @@ class MissionBase extends PluginBase {
         this.stats.awards += 1;
         agent.score += this.bonus;
         if (this.announce) {
-            communicationsHub.announce({
+            this.communications.announce({
                 fromId: MISSION_MASTER_ID,
                 fromName: MISSION_MASTER_NAME,
                 msg: `🏅 ${agent.name}: ${this.bonus >= 0 ? '+' : ''}${this.bonus} pts${reason ? ` (${reason})` : ''}`
@@ -216,22 +218,22 @@ class MissionBase extends PluginBase {
 
     /** Register this mission instance for movement facts. */
     observeMoves() {
-        actionHooks.afterMove(this.id, 50, (ctx) => this.onMove(ctx));
+        this.grid.actionHooks.afterMove(this.id, 50, (ctx) => this.onMove(ctx));
     }
 
     /** Register this mission instance for pickup facts. */
     observePickups() {
-        actionHooks.afterPickup(this.id, 50, (ctx) => this.onPickup(ctx));
+        this.grid.actionHooks.afterPickup(this.id, 50, (ctx) => this.onPickup(ctx));
     }
 
     /** Register this mission instance for putdown facts. */
     observePutdowns() {
-        actionHooks.afterPutdown(this.id, 50, (ctx) => this.onPutdown(ctx));
+        this.grid.actionHooks.afterPutdown(this.id, 50, (ctx) => this.onPutdown(ctx));
     }
 
     /** Register this mission instance for communications-hub messages. */
     observeMessages() {
-        communicationsHub.on('msg', this.#msgListener);
+        this.communications.on('msg', this.#msgListener);
     }
 
     /** Started on activation; subclasses register only the facts they need. */
@@ -260,16 +262,16 @@ class MissionBase extends PluginBase {
     /** Release resources (timers); called on plugin shutdown. */
     dispose() {
         this.#clearStartTimer();
-        actionHooks.offAfterMove(this.id);
-        actionHooks.offAfterPickup(this.id);
-        actionHooks.offAfterPutdown(this.id);
-        communicationsHub.off('msg', this.#msgListener);
+        this.grid.actionHooks.offAfterMove(this.id);
+        this.grid.actionHooks.offAfterPickup(this.id);
+        this.grid.actionHooks.offAfterPutdown(this.id);
+        this.communications.off('msg', this.#msgListener);
         this.active = false;
     }
 
     #announceStart() {
         if (!this.announce || !this.prompt) return;
-        communicationsHub.announce({
+        this.communications.announce({
             fromId: MISSION_MASTER_ID,
             fromName: MISSION_MASTER_NAME,
             msg: `🎯 [Mission] ${this.prompt}`

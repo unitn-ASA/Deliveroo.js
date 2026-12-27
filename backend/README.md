@@ -80,11 +80,36 @@ Set `ADMIN_PASSWORD` and `SUPER_SECRET` on any public deployment. Game files def
 | `src/agentComponents/` | Built-in per-agent components: standard movement, parcel carrier |
 | `src/plugins/` | Plugin runtime, built-in and game plugins, see [Plugins](#plugins) |
 | `src/npc/` | NPC autopilots (random walk, intelligent collector) |
+| `src/game/` | `createGame()`: a whole game (world, clock, spawners, NPCs, plugins, missions) without a server |
 | `src/config/` | Configuration and command-line arguments |
 | `src/middlewares/token.js` | JWT tokens: verification, signing, admin authorization |
 | `src/myGrid.js`, `src/myClock.js` | Game grid and clock singletons |
 | `scripts/` | Build scripts (OpenAPI spec, git revision) |
 | `tests/e2e/` | End-to-end tests |
+
+## Running a game without the server
+
+`createGame()` builds a complete game, with its spawners, NPCs, plugins and missions, without Express or Socket.io, for simulations, tests and experiments. By default it runs on a **simulated clock**: time moves only when you advance it, so a game is deterministic when its random source is seeded, and as fast as the machine allows (hundreds of times faster than real time).
+
+```javascript
+import { createGame } from './src/game/createGame.js';
+import { loadGame } from '@unitn-asa/deliveroo-js-assets';
+
+// any function returning numbers in [0, 1) works as the random source: a seeded one makes the game reproducible
+let seed = 42;
+const seededRandom = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+
+const game = await createGame(await loadGame('gamekit_test'), { random: seededRandom });
+const { grid, clock } = game;
+
+await clock.step(20 * 60);   // one simulated minute, 50 ms per frame
+clock.speed = 1;             // 1 = real time, 10 = ten times faster, Infinity = as fast as possible
+clock.start();               // or let it advance by itself (clock.stop() pauses it)
+
+await game.dispose();        // stops plugins, removes NPCs
+```
+
+The world (`grid`), the clock, the plugin `registry` and the `communications` hub belong to the game, so several games can run in one process. What the game options say (`player`, `parcels`, `npcs`, `energy`, `missions`, …) is read live from `grid.rules`, and everything that waits uses the game clock: `clock.sleep()`, `clock.setTimeout()`, `clock.synch()`, and its events (`frame`, `1s`, …). `new Clock()` without `simulated: true` is the real-time clock the server uses. `tests/core/` shows the pieces at work, and checks that `src/core` stays free of the configuration, the server clock and Node-only APIs.
 
 ## Socket.io layer
 

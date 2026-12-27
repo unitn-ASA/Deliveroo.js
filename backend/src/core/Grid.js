@@ -5,6 +5,7 @@ import Crate from './Crate.js';
 import Xy from './Xy.js';
 import EventEmitter from 'events';
 import Identity from './Identity.js';
+import { ActionHooks } from './actions/ActionHooks.js';
 import AgentsLayer from './AgentsLayer.js';
 import ParcelsLayer from './ParcelsLayer.js';
 import CratesLayer from './CratesLayer.js';
@@ -28,14 +29,15 @@ const mapLoadingSystem = new MapLoadingSystem();
 /**
  * @class Grid
  */
-/** @typedef {{mapLoaded: [Grid]}} GridLifecycleEvents */
+/** @typedef {{mapLoaded: [Grid], rulesChanged: []}} GridLifecycleEvents - `rulesChanged`: the game rules were replaced, whoever caches something derived from them must read it again */
 
 /**
- * Rules of the game the grid applies, read live on every use: the server keeps a configuration
- * object whose values an admin can change while the game runs.
- * @typedef {object} GridRules
- * @property {{ observation_distance: number, capacity: number, movement_duration: number, attributes: Record<string, number|string> }} player
- * @property {{ decaying_event: import('@unitn-asa/deliveroo-js-sdk/types/IOClockEvent.js').IOClockEvent | 'infinite', reward_avg: number, reward_variance: number }} parcels
+ * The game the grid plays: its options, read live on every use. The server keeps them in a configuration
+ * object an admin can replace while the game runs, so nothing may keep a copy: `player` and `parcels`
+ * are required by the grid itself, the other options (`npcs`, `energy`, `missions`, `plugins`…) by
+ * the plugins that use them.
+ * @typedef {Pick<import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IOGameOptions, 'player' | 'parcels'>
+ *     & Partial<Omit<import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IOGameOptions, 'player' | 'parcels'>>} GridRules
  */
 
 
@@ -86,6 +88,11 @@ class Grid {
     #rules;
     /** The rules of the game: player and parcels options, read live. @returns {GridRules} */
     get rules() { return this.#rules; }
+
+    /** @type {ActionHooks} */
+    #actionHooks = new ActionHooks();
+    /** The action pipeline of this world: plugins hook before and after the moves, pickups and putdowns. */
+    get actionHooks() { return this.#actionHooks; }
 
     /** @type {() => number} */
     #random;
@@ -166,7 +173,7 @@ class Grid {
         // Seed the observable attributes from the game configuration. They
         // are set before the layer 'added' event, so provider plugins
         // observe them (and adopt seeded values they manage).
-        const seeds = Object.entries(this.#rules.player.attributes)
+        const seeds = Object.entries(this.#rules.player.attributes ?? {})
             .map( ( [kind, value] ) => ( { kind, value } ) );
         // movement_mode is just a seeded attribute: default to standard so
         // provider plugins can react to deviations from it

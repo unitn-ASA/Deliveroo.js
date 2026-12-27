@@ -1,5 +1,4 @@
 import MissionBase, { MISSION_MASTER_ID, MISSION_MASTER_NAME } from '../MissionBase.js';
-import { communicationsHub } from '../../../ioServer/communicationsHub.js';
 
 /**
  * RedLightGreenLight: the mission master alternates green, yellow and red
@@ -87,7 +86,7 @@ class RedLightGreenLightMission extends MissionBase {
                     ? '🟡 YELLOW LIGHT — red is coming, stop!'
                     : '🔴 RED LIGHT — do not move!');
         }
-        this.#timer = setTimeout(() => this.#onPhaseEnd(phase), this.#phaseDuration(phase));
+        this.#timer = this.grid.clock.setTimeout(() => this.#onPhaseEnd(phase), this.#phaseDuration(phase));
         this.#timer.unref?.();
     }
 
@@ -130,7 +129,7 @@ class RedLightGreenLightMission extends MissionBase {
 
     #clearTimer() {
         if (this.#timer) {
-            clearTimeout(this.#timer);
+            this.grid?.clock.clearTimeout(this.#timer);
             this.#timer = null;
         }
     }
@@ -139,7 +138,7 @@ class RedLightGreenLightMission extends MissionBase {
      * @param {string} msg
      */
     #announceInChat(msg) {
-        communicationsHub.announce({ fromId: MISSION_MASTER_ID, fromName: MISSION_MASTER_NAME, msg });
+        this.communications.announce({ fromId: MISSION_MASTER_ID, fromName: MISSION_MASTER_NAME, msg });
     }
 
     /**

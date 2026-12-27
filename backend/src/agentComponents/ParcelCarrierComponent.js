@@ -1,5 +1,4 @@
 import { pickUp, putDown } from '../core/parcelActions.js';
-import { actionHooks } from '../core/actions/ActionHooks.js';
 
 class ParcelCarrierComponent {
     id = 'parcel-carrier';
@@ -35,13 +34,13 @@ class ParcelCarrierComponent {
                 const grid = agent.grid;
                 const context = { agent, grid, xy: agent.xy?.rounded };
 
-                const intercepted = await actionHooks.runPickup(context);
+                const intercepted = await grid.actionHooks.runPickup(context);
                 if (intercepted !== undefined) {
                     return intercepted;
                 }
 
                 const picked = pickUp(grid, agent);
-                await actionHooks.runAfterPickup({ ...context, result: picked });
+                await grid.actionHooks.runAfterPickup({ ...context, result: picked });
                 return picked;
             });
         } catch (error) {
@@ -71,14 +70,14 @@ class ParcelCarrierComponent {
                 const grid = agent.grid;
                 const context = { agent, grid, selected };
 
-                const intercepted = await actionHooks.runPutdown(context);
+                const intercepted = await grid.actionHooks.runPutdown(context);
                 let dropped;
                 if (intercepted !== undefined) {
                     dropped = intercepted;
                 } else {
                     dropped = putDown(grid, agent, selected);
                 }
-                await actionHooks.runAfterPutdown({ ...context, result: dropped });
+                await grid.actionHooks.runAfterPutdown({ ...context, result: dropped });
                 return dropped;
             });
         } catch (error) {

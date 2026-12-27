@@ -1,7 +1,6 @@
 import PluginBase from '../PluginBase.js';
 import EntityLayer from '../../core/EntityLayer.js';
 import Xy from '../../core/Xy.js';
-import { config } from '../../config/config.js';
 import { DELTAS, FORWARD } from '../../core/movement/directions.js';
 
 /**
@@ -85,7 +84,7 @@ class ShooterPlugin extends PluginBase {
 
         // Remove pending beams and their deletion timers
         for (const timer of this.#timers) {
-            clearTimeout(timer);
+            context.grid.clock.clearTimeout(timer);
         }
         this.#timers.clear();
         for (const laser of Array.from(this.#lasers.getIterator())) {
@@ -140,14 +139,14 @@ class ShooterPlugin extends PluginBase {
         }
 
         // Materialize the beam as direction-carrying entities
-        const duration = Number(config.GAME.player?.movement_duration) || 500;
+        const duration = Number(this.#grid.rules.player?.movement_duration) || 500;
         const lasers = beam.map(({ x, y }) => this.#lasers.create({
             kind: 'laser',
             xy: new Xy(x, y),
             attributes: [{ kind: 'direction', value: direction }]
         }));
         if (lasers.length > 0) {
-            const timer = setTimeout(() => {
+            const timer = this.#grid.clock.setTimeout(() => {
                 for (const laser of lasers) {
                     laser.delete();
                 }

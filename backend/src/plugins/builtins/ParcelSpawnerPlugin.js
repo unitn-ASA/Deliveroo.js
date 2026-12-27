@@ -1,6 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import myClock from '../../myClock.js';
-import { config } from '../../config/config.js';
 
 /**
  * Spawns parcels on parcel-spawner tiles at the configured generation rate.
@@ -45,9 +43,8 @@ class ParcelSpawnerPlugin extends PluginBase {
      * @returns {Promise<boolean>}
      */
     async shutdown(context) {
-        void context;
         if (this.#tick && this.#scheduledEvent) {
-            myClock.off(this.#scheduledEvent, this.#tick);
+            context.grid.clock.off(this.#scheduledEvent, this.#tick);
         }
         this.#tick = null;
         this.#scheduledEvent = null;
@@ -58,7 +55,7 @@ class ParcelSpawnerPlugin extends PluginBase {
     #spawnAndSchedule(context) {
         this.#spawn(context);
         // Read the event at scheduling time so config changes take effect on the next spawn
-        const scheduledEvent = config.GAME.parcels.generation_event;
+        const scheduledEvent = context.grid.rules.parcels.generation_event;
         if (scheduledEvent === 'infinite') {
             // 'infinite' is not a clock event: generation never triggers
             // again, the spawner stays idle
@@ -66,7 +63,7 @@ class ParcelSpawnerPlugin extends PluginBase {
             return;
         }
         this.#scheduledEvent = scheduledEvent;
-        myClock.once(this.#scheduledEvent, this.#tick);
+        context.grid.clock.once(this.#scheduledEvent, this.#tick);
     }
 
     /**
@@ -74,12 +71,12 @@ class ParcelSpawnerPlugin extends PluginBase {
      */
     #spawn(context) {
         const grid = context.grid;
-        if (grid.parcels.getSize() >= config.GAME.parcels.max) {
+        if (grid.parcels.getSize() >= grid.rules.parcels.max) {
             return;
         }
         const tilesWithNoParcels = this.#tilesWithNoParcels(grid);
         if (tilesWithNoParcels.length > 0) {
-            const tile = tilesWithNoParcels.at(Math.floor(Math.random() * tilesWithNoParcels.length));
+            const tile = tilesWithNoParcels.at(Math.floor(grid.random() * tilesWithNoParcels.length));
             if (tile && tile.xy) {
                 grid.createParcel(tile.xy);
             }

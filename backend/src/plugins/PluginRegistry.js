@@ -5,6 +5,7 @@ import { pathToFileURL } from 'url';
 import { BACKEND_ROOT, PLUGINS_DIR } from '../config/paths.js';
 import CommandBus from '../utils/CommandBus.js';
 import PluginBase from './PluginBase.js';
+import { CommunicationsHub } from '../ioServer/communicationsHub.js';
 
 /**
  * @typedef {Object} PluginSource
@@ -29,9 +30,14 @@ class PluginRegistry extends EventEmitter {
     /**
      * @constructor
      */
-    constructor() {
+    /**
+     * @param {object} [options]
+     * @param {CommunicationsHub} [options.communications] - Hub plugins talk to the agents through (a private one by default)
+     */
+    constructor({ communications = new CommunicationsHub() } = {}) {
         super();
         this.setMaxListeners(0);
+        this.communications = communications;
 
         /** @type {Map<string, PluginBase>} */
         this.plugins = new Map();
@@ -113,6 +119,8 @@ class PluginRegistry extends EventEmitter {
         const context = {
             grid: this.grid,
             commands: this.commandBus,
+            registry: this,
+            communications: this.communications,
             plugin
         };
         plugin.status = 'starting';
@@ -368,6 +376,8 @@ class PluginRegistry extends EventEmitter {
         return {
             grid: this.grid,
             commands: this.commandBus,
+            registry: this,
+            communications: this.communications,
             plugin
         };
     }

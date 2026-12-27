@@ -1,5 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import { actionHooks } from '../../core/actions/ActionHooks.js';
 
 /** Double-delivery tile type owned by this plugin */
 const isDoubleDelivery = (tile) => tile?.type === '9';
@@ -29,7 +28,7 @@ class DoubleDeliveryPlugin extends PluginBase {
      */
     async init(context) {
         void context;
-        actionHooks.putdown('double-delivery', 10, (ctx) => this.#deliverDouble(ctx));
+        context.grid.actionHooks.putdown('double-delivery', 10, (ctx) => this.#deliverDouble(ctx));
         console.log('[DoubleDeliveryPlugin] Double Delivery started: "9" tiles score x2');
         return true;
     }
@@ -40,7 +39,7 @@ class DoubleDeliveryPlugin extends PluginBase {
      */
     async shutdown(context) {
         void context;
-        actionHooks.offPutdown('double-delivery');
+        context.grid.actionHooks.offPutdown('double-delivery');
         console.log('[DoubleDeliveryPlugin] Double Delivery stopped');
         return true;
     }

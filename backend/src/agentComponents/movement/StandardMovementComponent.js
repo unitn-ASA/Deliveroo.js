@@ -1,7 +1,6 @@
 import { DELTAS, ROTATIONS, DIRECTIONS } from '../../core/movement/directions.js';
 import { applyMove } from '../../core/movement/applyMove.js';
 import * as worldRules from '../../core/movement/worldRules.js';
-import { actionHooks } from '../../core/actions/ActionHooks.js';
 
 const DESCRIPTIONS = {
     up: 'Move one tile up',
@@ -66,7 +65,7 @@ class StandardMovementComponent {
         const context = { agent, direction, dx, dy, toTile, grid };
 
         // Extension hooks may veto the move (energy, doors, ...)
-        if (!(await actionHooks.runBeforeMove(context))) {
+        if (!(await grid.actionHooks.runBeforeMove(context))) {
             return false;
         }
 
@@ -74,7 +73,7 @@ class StandardMovementComponent {
         if (moved !== false) {
             // Autorotate: the agent faces the direction it just moved
             agent.rotation = ROTATIONS[direction];
-            await actionHooks.runAfterMove({ ...context, moved });
+            await grid.actionHooks.runAfterMove({ ...context, moved });
         }
         return moved;
     }

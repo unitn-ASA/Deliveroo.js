@@ -30,6 +30,8 @@ import { randomUUID } from 'crypto';
  * @typedef {Object} PluginContext
  * @property {import('../core/Grid.js').default} grid - The game grid; `grid.emitter` broadcasts game-state facts
  * @property {import('../utils/CommandBus.js').CommandBus} commands - Server command bus; one handler per command
+ * @property {import('./PluginRegistry.js').default} registry - The registry running this plugin, for plugins that register others
+ * @property {import('../ioServer/communicationsHub.js').CommunicationsHub} communications - Hub of the messages between the agents and the plugins
  * @property {PluginBase} plugin
  */
 

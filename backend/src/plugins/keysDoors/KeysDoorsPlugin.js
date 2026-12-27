@@ -1,5 +1,4 @@
 import PluginBase from '../PluginBase.js';
-import { actionHooks } from '../../core/actions/ActionHooks.js';
 import EntityLayer from '../../core/EntityLayer.js';
 
 /** Tile types owned by this plugin */
@@ -85,9 +84,9 @@ class KeysDoorsPlugin extends PluginBase {
         grid.emitter.on('mapLoaded', this.#mapLoadedListener);
 
         // Action hooks: door gate and key consumption around the invariant core move
-        actionHooks.beforeMove('keys-doors', 20, (ctx) => this.#gateDoor(ctx));
-        actionHooks.afterMove('keys-doors', 20, (ctx) => this.#consumeKey(ctx));
-        actionHooks.pickup('keys-doors', 20, (ctx) => this.#pickKey(ctx));
+        context.grid.actionHooks.beforeMove('keys-doors', 20, (ctx) => this.#gateDoor(ctx));
+        context.grid.actionHooks.afterMove('keys-doors', 20, (ctx) => this.#consumeKey(ctx));
+        context.grid.actionHooks.pickup('keys-doors', 20, (ctx) => this.#pickKey(ctx));
 
         // Initial fill
         this.#spawnKeys();
@@ -104,9 +103,9 @@ class KeysDoorsPlugin extends PluginBase {
     async shutdown(context) {
         const grid = context.grid;
 
-        actionHooks.offBeforeMove('keys-doors');
-        actionHooks.offAfterMove('keys-doors');
-        actionHooks.offPickup('keys-doors');
+        context.grid.actionHooks.offBeforeMove('keys-doors');
+        context.grid.actionHooks.offAfterMove('keys-doors');
+        context.grid.actionHooks.offPickup('keys-doors');
 
         grid.agents.offChanged(this.#agentCreatedListener);
         grid.tiles.offChanged(this.#tileListener);

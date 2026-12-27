@@ -1,6 +1,4 @@
-import timersPromises from 'timers/promises'; // await timersPromises.setImmediate();
 import Autopilot from './Autopilot.js';
-import { config } from '../config/config.js';
 import waitForMovingEvent from './waitForMovingEvent.js';
 
 /** @type {('up'|'right'|'down'|'left')[]} */
@@ -52,7 +50,7 @@ class RandomWalk extends Autopilot {
      */
     async execute ( ) {
 
-        let index =  Math.floor( Math.random()*4 );
+        let index =  Math.floor( this.agent.grid.random()*4 );
 
         while ( ! this.stopRequested ) {
 
@@ -67,14 +65,14 @@ class RandomWalk extends Autopilot {
 
             if (moved)
                 // wait before continue
-                await waitForMovingEvent(this.options.moving_event);
+                await waitForMovingEvent(this.options.moving_event, this.agent.grid.clock, this.stopSignal);
             else
                 // if agent is stucked, wait one move duration before trying
                 // another direction, otherwise it spins in a tight retry loop
-                await timersPromises.setTimeout( config.GAME.player.movement_duration );
+                await this.agent.grid.clock.sleep( this.agent.grid.rules.player.movement_duration, this.stopSignal );
 
             // straigth or turn left or right, not going back
-            index += [0,1,3][ Math.floor(Math.random()*3) ];
+            index += [0,1,3][ Math.floor(this.agent.grid.random()*3) ];
             // normalize 0-3
             index %= 4;
 
