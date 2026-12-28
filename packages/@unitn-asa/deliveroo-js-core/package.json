@@ -12,7 +12,8 @@
     "./systems/*": "./src/systems/*",
     "./agentComponents/*": "./src/agentComponents/*",
     "./reactivity/*": "./src/reactivity/*",
-    "./utils/*": "./src/utils/*"
+    "./utils/*": "./src/utils/*",
+    "./connection/*": "./src/connection/*"
   },
   "files": [
     "src/"

@@ -1,8 +1,8 @@
 import { myGrid } from '../../myGrid.js';
 import { deleteAgentWhenNoConnectionsLeft } from '../connections/deleteAgentWhenNoConnectionsLeft.js';
-import { disconnectWhenTooManyWarnings } from '../connections/disconnectWhenTooManyWarnings.js';
-import { emitSensing } from '../emitters/emitSensing.js';
-import { handleActions } from '../handlers/handleActions.js';
+import { disconnectWhenTooManyWarnings } from '@unitn-asa/deliveroo-js-core/connection/disconnectWhenTooManyWarnings.js';
+import { emitSensing } from '@unitn-asa/deliveroo-js-core/connection/emitSensing.js';
+import { handleActions } from '@unitn-asa/deliveroo-js-core/connection/handleActions.js';
 
 /**
  * Per-connection behavior for identities that play as an agent.

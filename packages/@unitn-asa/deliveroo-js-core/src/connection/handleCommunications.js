@@ -1,15 +1,13 @@
-import Identity from '@unitn-asa/deliveroo-js-core/core/Identity.js';
-import myClock from '../../myClock.js';
-import { communicationsHub } from '../communicationsHub.js';
 
 /**
  * Setup communication handlers for any identity
  * Works for both agent and non-agent identities
  *
  * @param {import('@unitn-asa/deliveroo-js-sdk/server').DjsServerSocket} socket - Socket instance
- * @param {Identity} identity - Identity object
+ * @param {import('../core/Identity.js').default} identity - Identity object
+ * @param {import('./CommunicationsHub.js').CommunicationsHub} communicationsHub - server-wide bus the messages are published to
  */
-export function handleCommunications(socket, identity) {
+export function handleCommunications(socket, identity, communicationsHub) {
 
     const { id: fromId, name: fromName } = identity;
 

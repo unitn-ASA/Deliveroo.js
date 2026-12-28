@@ -69,6 +69,9 @@ class Clock {
 
     /** Simulated only: simulated seconds per real second when advancing automatically (1 = real time, Infinity = as fast as possible) */
     get speed () { return this.#speed; }
+
+    /** Milliseconds per frame. */
+    get base () { return this.#base; }
     set speed ( value ) { this.#speed = Number( value ); }
 
     /**

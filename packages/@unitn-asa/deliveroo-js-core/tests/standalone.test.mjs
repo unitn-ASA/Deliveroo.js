@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const CORE_FOLDERS = ['core', 'systems', 'agentComponents', 'reactivity', 'utils'];
+const CORE_FOLDERS = ['core', 'systems', 'agentComponents', 'reactivity', 'utils', 'connection'];
 
 function* sources(dir) {
     for (const name of readdirSync(dir)) {

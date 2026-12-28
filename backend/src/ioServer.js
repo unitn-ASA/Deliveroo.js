@@ -6,14 +6,15 @@ import { signTokenMiddleware, verifyTokenMiddleware } from './middlewares/token.
 import { DjsServer, DjsServerSocket } from '@unitn-asa/deliveroo-js-sdk/server';
 import Identity from '@unitn-asa/deliveroo-js-core/core/Identity.js';
 import { config } from './config/config.js';
+import { myGrid } from './myGrid.js';
 import { broadcastConfig } from './ioServer/broadcast/broadcastConfig.js';
 import { broadcastControllersConnections } from './ioServer/broadcast/broadcastControllersConnections.js';
 import { broadcastMetrics } from './ioServer/broadcast/broadcastMetrics.js';
-import { handleCommunications } from './ioServer/handlers/handleCommunications.js';
+import { handleCommunications } from '@unitn-asa/deliveroo-js-core/connection/handleCommunications.js';
 import { communicationsHub } from './ioServer/communicationsHub.js';
 import { handleClientsLogAndBroadcastToAdmins } from './ioServer/handlers/handleClientsLogAndBroadcastToAdmins.js';
 import { setupPingPongTracking } from './ioServer/emitters/setupPingPongTracking.js';
-import { emitMapAndTiles } from './ioServer/emitters/emitMapAndTiles.js';
+import { emitMapAndTiles } from '@unitn-asa/deliveroo-js-core/connection/emitMapAndTiles.js';
 import { attachConnectionComponents } from './ioServer/connectionComponents/attachConnectionComponents.js';
 
 
@@ -104,13 +105,13 @@ enhancedIoServer.on('connection', async ( socket ) => {
         broadcastConfig(enhancedIoSocket, identity);
 
         // Map/tiles broadcasting (universal: players and admin observers)
-        emitMapAndTiles(enhancedIoSocket);
+        emitMapAndTiles(enhancedIoSocket, myGrid);
 
         // Setup ping/pong latency tracking
         setupPingPongTracking(enhancedIoSocket, identity);
 
         // Setup communication handlers (universal for all identities)
-        handleCommunications(enhancedIoSocket, identity);
+        handleCommunications(enhancedIoSocket, identity, communicationsHub);
 
         // Setup log broadcasting for this socket
         handleClientsLogAndBroadcastToAdmins(enhancedIoSocket, identity);

@@ -16,3 +16,5 @@ export { default as Identity } from './core/Identity.js';
 export { default as Xy } from './core/Xy.js';
 export { ActionHooks } from './core/actions/ActionHooks.js';
 export { default as CommandBus } from './utils/CommandBus.js';
+export { MemoryServer } from './connection/MemoryServer.js';
+export { CommunicationsHub } from './connection/CommunicationsHub.js';

@@ -40,6 +40,28 @@ console.log(moved);                      // the new position
 
 Every world owns its clock, hooks and rules, so several can live in one process.
 
+## Agents without a network: `MemoryServer`
+
+`MemoryServer` stands in for the Socket.io server inside the process. An agent written with the SDK connects to it unchanged, so the same code plays on the real server, in a simulator or in a browser tab:
+
+```js
+import { MemoryServer } from '@unitn-asa/deliveroo-js-core';
+import { DjsClientSocket } from '@unitn-asa/deliveroo-js-sdk/client';
+
+const server = new MemoryServer({ grid });
+const socket = DjsClientSocket.enhance(server.connect({ name: 'alice' }));   // same turn: the server greets it a microtask later
+
+const me = await socket.me;                  // also socket.token, socket.config, socket.map
+socket.onSensing(sensing => { /* parcels, agents, crates around me */ });
+const moving = socket.emitMove('right');     // acknowledged when the move completes
+await clock.step(3);                         // on a simulated clock, time moves when you say so
+await moving;
+```
+
+The server end uses the same handlers as the Socket.io server (map and tiles, sensing, actions, say/ask/shout), and deadlines such as the SDK's one-second acknowledgement timeout are measured on the game clock. `connect()` takes a player (`name`, optional `id`, `teamId`, `teamName`), `close()` disconnects everybody, and an agent whose socket closes leaves the game after `agentTimeout` ms of game time, as on the server. Pass the `communications` hub plugins use (as `createGame()` returns it) to have their announcements reach the clients.
+
+The core does not depend on the SDK client: wrap the socket yourself, as above.
+
 ## What it does not do
 
 It does not serve clients (see `@unitn-asa/deliveroo-js-backend`), spawn parcels or NPCs, or load plugins: those are in the backend, which builds on this package.
