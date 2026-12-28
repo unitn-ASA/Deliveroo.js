@@ -1,4 +1,4 @@
-import Agent from '../core/Agent.js';
+import Agent from '@unitn-asa/deliveroo-js-core/core/Agent.js';
 
 
 

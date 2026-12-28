@@ -1,5 +1,5 @@
-import Clock from '../core/Clock.js';
-import Grid from '../core/Grid.js';
+import Clock from '@unitn-asa/deliveroo-js-core/core/Clock.js';
+import Grid from '@unitn-asa/deliveroo-js-core/core/Grid.js';
 import PluginRegistry from '../plugins/PluginRegistry.js';
 import { createGamePlugins } from './gamePlugins.js';
 
@@ -11,7 +11,7 @@ import { createGamePlugins } from './gamePlugins.js';
  *
  * Plugins are discovered from the manifests of src/plugins/, which needs Node.js.
  *
- * @param {import('../core/Grid.js').GridRules & { map: { tiles: string[] } }} game - game options, as loaded from a game file
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').GridRules & { map: { tiles: string[] } }} game - game options, as loaded from a game file
  * @param {object} [options]
  * @param {Clock} [options.clock] - Clock of the world (default: a new simulated one with 50 ms frames)
  * @param {() => number} [options.random] - Random numbers in [0, 1) for everything random in the game

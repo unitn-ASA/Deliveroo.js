@@ -84,8 +84,8 @@ class ParcelSpawnerPlugin extends PluginBase {
     }
 
     /**
-     * @param {import('../../core/Grid.js').default} grid
-     * @returns {import('../../core/Tile.js').default[]}
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
+     * @returns {import('@unitn-asa/deliveroo-js-core/core/Tile.js').default[]}
      */
     #tilesWithNoParcels(grid) {
         return Array.from(grid.tiles.getIterator())

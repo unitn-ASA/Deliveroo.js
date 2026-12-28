@@ -12,7 +12,7 @@ const VALID_DIRECTIONS = ['up', 'down', 'left', 'right'];
  * the dedicated 'move' event translates its direction payload to the
  * matching directional command.
  *
- * @param {import('../../core/Agent.js').default} agent - Agent entity
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent - Agent entity
  * @param {string} name - Command name ('move', 'pickup', 'putdown')
  * @param {Object} params - Command payload
  * @param {Function} [acknowledgementCallback] - Acknowledgement callback
@@ -70,7 +70,7 @@ function dispatchAction( agent, name, params, acknowledgementCallback ) {
  *   directional move, or handler error; plugin commands carry their own
  *   failures inside the result
  *
- * @param {import('../../core/Agent.js').default} agent - Agent entity
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent - Agent entity
  * @param {any[]} args - Raw event arguments (name, params?, ack?)
  */
 function dispatchEnvelopeAction( agent, args ) {
@@ -121,7 +121,7 @@ function dispatchEnvelopeAction( agent, args ) {
  * which is the parameterless command surface with envelope acknowledgements.
  *
  * @param {import('@unitn-asa/deliveroo-js-sdk/server').DjsServerSocket} socket - Enhanced socket
- * @param {import('../../core/Agent.js').default} agent - Agent entity
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent - Agent entity
  */
 export function handleActions(socket, agent) {
 

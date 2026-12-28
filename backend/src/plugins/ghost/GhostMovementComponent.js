@@ -1,6 +1,6 @@
 import MovementModeComponentBase from '../MovementModeComponentBase.js';
-import { DELTAS } from '../../core/movement/directions.js';
-import { stepByStep } from '../../core/movement/worldRules.js';
+import { DELTAS } from '@unitn-asa/deliveroo-js-core/core/movement/directions.js';
+import { stepByStep } from '@unitn-asa/deliveroo-js-core/core/movement/worldRules.js';
 
 class GhostMovementComponent extends MovementModeComponentBase {
 

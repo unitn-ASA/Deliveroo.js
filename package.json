@@ -23,6 +23,7 @@
     "docs": "typedoc && npm run docs -w @unitn-asa/deliveroo-js-sdk",
     "release:bump:sdk": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-sdk",
     "release:bump:assets": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-assets",
+    "release:bump:core": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-core",
     "release:bump:webapp": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-webapp",
     "release:bump:backend": "npm version --no-git-tag-version -w @unitn-asa/deliveroo-js-backend",
     "release:bump:pddl": "npm version --no-git-tag-version -w @unitn-asa/pddl-client"

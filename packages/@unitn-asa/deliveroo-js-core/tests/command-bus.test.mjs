@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import CommandBus from '../../src/utils/CommandBus.js';
+import CommandBus from '../src/utils/CommandBus.js';
 
 /**
  * CommandBus: joystick-like command slots with single ownership, atomic

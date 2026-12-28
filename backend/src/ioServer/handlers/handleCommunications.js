@@ -1,4 +1,4 @@
-import Identity from '../../core/Identity.js';
+import Identity from '@unitn-asa/deliveroo-js-core/core/Identity.js';
 import myClock from '../../myClock.js';
 import { communicationsHub } from '../communicationsHub.js';
 

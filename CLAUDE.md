@@ -33,12 +33,12 @@ The backend follows an **Entity-Component-System** pattern with event-driven sta
 - **Plugins and NPCs**: Runtime plugins manage spawning; autopilots drive autonomous NPC agents
 
 Key files:
-- `backend/src/core/Grid.js` - Central game state and entity management
-- `backend/src/core/Agent.js` - Agent entities with sensors and local command buses
-- `backend/src/core/Parcel.js`, `Tile.js`, `Crate.js` - Game entities
+- `packages/@unitn-asa/deliveroo-js-core/src/core/Grid.js` - Central game state and entity management (the game world lives in the `deliveroo-js-core` package: no server, config or Node-only API; it takes a clock, the game rules and a random source)
+- `packages/@unitn-asa/deliveroo-js-core/src/core/Agent.js` - Agent entities with sensors and local command buses
+- `packages/@unitn-asa/deliveroo-js-core/src/core/Parcel.js`, `Tile.js`, `Crate.js` - Game entities
 - `backend/src/ioServer.js` - Socket.io server with enhanced event handling
-- `backend/src/systems/` - Game system implementations
-- `backend/src/agentComponents/` - Per-agent behavior components attached via the agent command bus (movement modes, parcel carrier)
+- `packages/@unitn-asa/deliveroo-js-core/src/systems/` - Game system implementations
+- `packages/@unitn-asa/deliveroo-js-core/src/agentComponents/` - Per-agent behavior components attached via the agent command bus (movement modes, parcel carrier)
 - `backend/src/npc/` - Autonomous NPC autopilots and their lifecycle base
 
 ### Frontend Architecture

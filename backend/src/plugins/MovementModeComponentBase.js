@@ -1,5 +1,5 @@
-import { applyMove } from '../core/movement/applyMove.js';
-import { DIRECTIONS } from '../core/movement/directions.js';
+import { applyMove } from '@unitn-asa/deliveroo-js-core/core/movement/applyMove.js';
+import { DIRECTIONS } from '@unitn-asa/deliveroo-js-core/core/movement/directions.js';
 
 /**
  * Attribute-driven movement mode component.
@@ -40,7 +40,7 @@ class MovementModeComponentBase {
     }
 
     /**
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     start(agent) {
         // One parameterless handler per directional command: the direction is
@@ -59,7 +59,7 @@ class MovementModeComponentBase {
     }
 
     /**
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     stop(agent) {
         this.#offAttributes?.();
@@ -74,9 +74,9 @@ class MovementModeComponentBase {
 
     /**
      * The movement behavior of the mode. Subclasses override.
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {'up'|'down'|'left'|'right'} direction
-     * @param {import('../core/Grid.js').default} grid
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
      * @returns {Promise<any>}
      */
     async move(agent, direction, grid) {
@@ -87,9 +87,9 @@ class MovementModeComponentBase {
     /**
      * Cheap plausibility check exposed through the command handler.
      * Subclasses override.
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {'up'|'down'|'left'|'right'} direction
-     * @param {import('../core/Grid.js').default} [grid]
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} [grid]
      * @returns {boolean}
      */
     isMovePlausible(agent, direction, grid) {
@@ -98,7 +98,7 @@ class MovementModeComponentBase {
     }
 
     /**
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #sync(agent) {
         const chained = (this.#pending ?? Promise.resolve())
@@ -111,7 +111,7 @@ class MovementModeComponentBase {
     }
 
     /**
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     async #apply(agent) {
         // Skip agents removed while queued

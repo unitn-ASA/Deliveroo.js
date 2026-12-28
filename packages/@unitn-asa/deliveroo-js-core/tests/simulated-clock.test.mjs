@@ -2,13 +2,13 @@
 // and as fast as the machine allows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import Clock from '../../src/core/Clock.js';
-import Grid from '../../src/core/Grid.js';
-import Identity from '../../src/core/Identity.js';
-import Xy from '../../src/core/Xy.js';
+import Clock from '../src/core/Clock.js';
+import Grid from '../src/core/Grid.js';
+import Identity from '../src/core/Identity.js';
+import Xy from '../src/core/Xy.js';
 
 const MAP = ['3 3 3 3 ', '3 3 3 3 ', '3 2 3 3 ', '3 3 3 3 '];
-/** @returns {import('../../src/core/Grid.js').GridRules} */
+/** @returns {import('../src/core/Grid.js').GridRules} */
 const rules = () => ({
     player: { movement_duration: 50, observation_distance: 5, capacity: 5, attributes: {} },
     parcels: { generation_event: 'infinite', decaying_event: '1s', max: 5, reward_avg: 30, reward_variance: 0 },

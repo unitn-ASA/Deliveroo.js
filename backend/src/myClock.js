@@ -1,4 +1,4 @@
-import Clock from './core/Clock.js';
+import Clock from '@unitn-asa/deliveroo-js-core/core/Clock.js';
 import { config, configEmitter } from './config/config.js';
 
 /** The server clock: its period follows the CLOCK configuration. */

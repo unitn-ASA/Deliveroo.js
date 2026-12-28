@@ -6,7 +6,7 @@ import NPCSpawnerPlugin from '../plugins/builtins/NPCSpawnerPlugin.js';
  * (`plugins`, discovered from the manifests of src/plugins/). The registry must have the grid attached.
  *
  * @param {import('../plugins/PluginRegistry.js').default} registry
- * @param {import('../core/Grid.js').default} grid - its rules say which plugins the game lists
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid - its rules say which plugins the game lists
  */
 export function createGamePlugins(registry, grid) {
 

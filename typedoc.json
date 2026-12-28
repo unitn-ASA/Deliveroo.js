@@ -5,6 +5,7 @@
     "backend",
     "frontend",
     "packages/@unitn-asa/deliveroo-js-sdk",
+    "packages/@unitn-asa/deliveroo-js-core",
     "packages/@unitn-asa/deliveroo-js-assets"
   ],
   "packageOptions": {

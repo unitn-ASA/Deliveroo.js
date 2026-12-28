@@ -1,6 +1,6 @@
 import MovementModeComponentBase from '../MovementModeComponentBase.js';
-import { DELTAS, FORWARD } from '../../core/movement/directions.js';
-import * as worldRules from '../../core/movement/worldRules.js';
+import { DELTAS, FORWARD } from '@unitn-asa/deliveroo-js-core/core/movement/directions.js';
+import * as worldRules from '@unitn-asa/deliveroo-js-core/core/movement/worldRules.js';
 
 class RotationMovementComponent extends MovementModeComponentBase {
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import Entity from '../../src/core/Entity.js';
-import Xy from '../../src/core/Xy.js';
+import Entity from '../src/core/Entity.js';
+import Xy from '../src/core/Xy.js';
 
 test('Entity exposes observable attributes in its sensing representation', () => {
     const entity = new Entity({ id: 'test:1', kind: 'battery', xy: new Xy(1, 2) });

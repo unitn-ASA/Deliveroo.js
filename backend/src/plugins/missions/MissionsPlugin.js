@@ -22,7 +22,7 @@ class MissionsPlugin extends PluginBase {
     /** @type {string | null} title of the game the current script was instantiated from */
     #missionsGameTitle = null;
 
-    /** @type {import('../../core/Grid.js').default | null} */
+    /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
     #grid = null;
 
     /** @type {import('../PluginRegistry.js').default | null} */
@@ -30,7 +30,7 @@ class MissionsPlugin extends PluginBase {
 
     /** @type {() => void} */
     #onGameChanged = () => {
-        const rules = /** @type {import('../../core/Grid.js').default} */ (this.#grid).rules;
+        const rules = /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} */ (this.#grid).rules;
         const script = Array.isArray(rules.missions) ? rules.missions : [];
         // A new game re-instantiates the missions even when it carries no
         // script of its own (the array reference would be unchanged): a map

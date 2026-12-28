@@ -1,5 +1,5 @@
 import { myGrid } from '../../myGrid.js';
-import Xy from '../../core/Xy.js';
+import Xy from '@unitn-asa/deliveroo-js-core/core/Xy.js';
 
 const logPrefix = '[TeleportHandlers]';
 

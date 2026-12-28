@@ -1,5 +1,5 @@
 import PluginBase from '../PluginBase.js';
-import Identity from '../../core/Identity.js';
+import Identity from '@unitn-asa/deliveroo-js-core/core/Identity.js';
 import RandomWalk from '../../npc/RandomWalk.js';
 import IntelligentCollector from '../../npc/IntelligentCollector.js';
 
@@ -13,13 +13,13 @@ import IntelligentCollector from '../../npc/IntelligentCollector.js';
  */
 class NPCSpawnerPlugin extends PluginBase {
 
-    /** @type {Map<string, {agent: import('../../core/Agent.js').default, stop: () => Promise<void>}>} agentId -> NPC */
+    /** @type {Map<string, {agent: import('@unitn-asa/deliveroo-js-core/core/Agent.js').default, stop: () => Promise<void>}>} agentId -> NPC */
     #npcs = new Map();
 
     /** @type {(() => void) | null} */
     #onGameChanged = null;
 
-    /** @type {import('../../core/Grid.js').default | null} */
+    /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
     #grid = null;
 
     constructor() {

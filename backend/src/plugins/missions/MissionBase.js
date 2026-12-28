@@ -28,27 +28,27 @@ export const MISSION_MASTER_NAME = 'Mission Master';
 
 /**
  * @typedef {Object} MoveHookContext
- * @property {import('../../core/Agent.js').default} agent
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
  * @property {'up'|'down'|'left'|'right'} direction
  * @property {number} dx
  * @property {number} dy
- * @property {import('../../core/Tile.js').default | undefined} toTile
- * @property {import('../../core/Grid.js').default} grid
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Tile.js').default | undefined} toTile
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
  * @property {any} [moved]
  */
 
 /**
  * @typedef {Object} PickupHookContext
- * @property {import('../../core/Agent.js').default} agent
- * @property {import('../../core/Grid.js').default} grid
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
  * @property {any} xy
  * @property {any} [result]
  */
 
 /**
  * @typedef {Object} PutdownHookContext
- * @property {import('../../core/Agent.js').default} agent
- * @property {import('../../core/Grid.js').default} grid
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
+ * @property {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
  * @property {string[]} selected
  * @property {any} [result]
  */
@@ -188,7 +188,7 @@ class MissionBase extends PluginBase {
     /**
      * Assign the bonus/penalty to an agent: score mutation (sensing picks it
      * up), claim bookkeeping and chat announcement.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {string} [reason]
      */
     award(agent, reason = '') {

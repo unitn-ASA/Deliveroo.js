@@ -8,7 +8,7 @@ const WARNINGS_KICK_THRESHOLD = 1000;
  * threshold (Agent.addWarning). TODO: a rate-based kick (e.g. 100 warnings
  * per second) would be fairer than the absolute threshold.
  * @param {import('@unitn-asa/deliveroo-js-sdk/server').DjsServerSocket} socket - Enhanced socket
- * @param {import('../../core/Agent.js').default} agent - Agent instance
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent - Agent instance
  */
 export function disconnectWhenTooManyWarnings(socket, agent) {
     try {

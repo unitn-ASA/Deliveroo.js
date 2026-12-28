@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { BACKEND_ROOT, PLUGINS_DIR } from '../config/paths.js';
-import CommandBus from '../utils/CommandBus.js';
+import CommandBus from '@unitn-asa/deliveroo-js-core/utils/CommandBus.js';
 import PluginBase from './PluginBase.js';
 import { CommunicationsHub } from '../ioServer/communicationsHub.js';
 
@@ -43,9 +43,9 @@ class PluginRegistry extends EventEmitter {
         this.plugins = new Map();
         /** @type {Set<string>} */
         this.runningPlugins = new Set();
-        /** @type {import('../core/Grid.js').default | null} */
+        /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
         this.grid = null;
-        /** @type {import('../utils/CommandBus.js').CommandBus} */
+        /** @type {import('@unitn-asa/deliveroo-js-core/utils/CommandBus.js').CommandBus} */
         this.commandBus = new CommandBus();
         /** @type {Map<string, PluginSource>} */
         this.pluginSources = new Map();
@@ -53,7 +53,7 @@ class PluginRegistry extends EventEmitter {
 
     /**
      * Attach the grid so plugins receive it in their context.
-     * @param {import('../core/Grid.js').default} grid
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default} grid
      */
     attachGrid(grid) {
         this.grid = grid;

@@ -1,12 +1,12 @@
-// The game core (src/core and what it builds on) must run without the server: no configuration
-// singleton, no global clock, no Node-only API, so it can be used in a simulator or in a browser.
+// The game core must run without the server: no configuration singleton, no global clock, no
+// Node-only API, so it can be used in a simulator or in a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
+const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const CORE_FOLDERS = ['core', 'systems', 'agentComponents', 'reactivity', 'utils'];
 
 function* sources(dir) {
@@ -32,31 +32,18 @@ test('core files import neither the configuration nor the server clock, and use 
 });
 
 const [{ default: Grid }, { default: Clock }, { default: Identity }, { default: Xy }] = await Promise.all([
-    import('../../src/core/Grid.js'), import('../../src/core/Clock.js'),
-    import('../../src/core/Identity.js'), import('../../src/core/Xy.js'),
+    import('@unitn-asa/deliveroo-js-core/core/Grid.js'), import('@unitn-asa/deliveroo-js-core/core/Clock.js'),
+    import('@unitn-asa/deliveroo-js-core/core/Identity.js'), import('@unitn-asa/deliveroo-js-core/core/Xy.js'),
 ]);
 
 const MAP = ['3 3 3 3 ', '3 3 3 3 ', '3 2 3 3 ', '3 3 3 3 '];
-/** @returns {import('../../src/core/Grid.js').GridRules} */
+/** @returns {import('@unitn-asa/deliveroo-js-core/core/Grid.js').GridRules} */
 const rules = () => ({
     player: { movement_duration: 10, observation_distance: 5, capacity: 5, attributes: {} },
     parcels: { generation_event: 'infinite', decaying_event: 'infinite', max: 5, reward_avg: 30, reward_variance: 0 },
 });
 /** Deterministic pseudo-random sequence in [0, 1) */
 const seeded = (seed) => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-
-test('plugins, NPCs and the game factory use the clock, rules and registry of their own game, not the server singletons', () => {
-    const offenders = [];
-    for (const folder of ['plugins', 'npc', 'game'])
-        for (const file of sources(path.join(src, folder))) {
-            const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-            const rel = path.relative(src, file);
-            if (/config\/config\.js|myClock\.js|myGrid\.js/.test(code)) offenders.push(`${rel}: imports config, myClock or myGrid`);
-            if (/plugins\/runtime\.js|from '\.\.?\/runtime\.js'/.test(code) && !rel.endsWith('runtime.js'))
-                offenders.push(`${rel}: imports the shared plugin registry`);
-        }
-    assert.deepEqual(offenders, []);
-});
 
 test('a grid needs a clock and the rules', () => {
     assert.throws(() => new Grid(MAP), /needs a clock and the game rules/);

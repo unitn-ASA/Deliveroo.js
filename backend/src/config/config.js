@@ -1,9 +1,9 @@
 import { args } from './argParser.js';
 import { loadGame, getGamesList } from '@unitn-asa/deliveroo-js-assets';
 import { existsSync, readFileSync } from 'fs';
-import { watchProperty } from '../reactivity/watchProperty.js';
+import { watchProperty } from '@unitn-asa/deliveroo-js-core/reactivity/watchProperty.js';
 import EventEmitter from 'events';
-import { atNextTick } from '../reactivity/postponeAt.js';
+import { atNextTick } from '@unitn-asa/deliveroo-js-core/reactivity/postponeAt.js';
 
 /** @typedef {import('@unitn-asa/deliveroo-js-sdk/types/IOClockEvent.js').IOClockEvent} IOClockEvent */
 /** @typedef {import('@unitn-asa/deliveroo-js-sdk/types/IOConfig.js').IOConfig} IOConfig */

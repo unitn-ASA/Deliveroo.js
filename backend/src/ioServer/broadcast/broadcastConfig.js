@@ -3,7 +3,7 @@ import { config, configEmitter } from '../../config/config.js';
 /**
  * Broadcast config updates to clients
  * @param {import('@unitn-asa/deliveroo-js-sdk/server').DjsServerSocket} socket - Enhanced IO server
- * @param {import('../../core/Identity.js').default} identity - Agent identity
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Identity.js').default} identity - Agent identity
  */
 export function broadcastConfig(socket, identity) {
 

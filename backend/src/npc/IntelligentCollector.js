@@ -1,6 +1,6 @@
-import { yieldToEventLoop } from '../utils/scheduling.js';
+import { yieldToEventLoop } from '@unitn-asa/deliveroo-js-core/utils/scheduling.js';
 import Autopilot from './Autopilot.js';
-import Xy from '../core/Xy.js';
+import Xy from '@unitn-asa/deliveroo-js-core/core/Xy.js';
 import waitForMovingEvent from './waitForMovingEvent.js';
 
 /** @typedef {import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IONpcsOptions} IONpcsOptions */

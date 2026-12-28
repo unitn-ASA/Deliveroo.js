@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import ObservableAttributes from '../../src/core/ObservableAttributes.js';
+import ObservableAttributes from '../src/core/ObservableAttributes.js';
 
 test('ObservableAttributes updates values and emits changes', () => {
     const attributes = new ObservableAttributes();

@@ -48,8 +48,8 @@ class DoubleDeliveryPlugin extends PluginBase {
      * Intercepting putdown handler: deliver carried parcels on a
      * double-delivery tile with doubled reward. Returns undefined anywhere
      * else so the core putdown rule applies.
-     * @param {import('../../core/actions/ActionHooks.js').PutdownHookContext} ctx
-     * @returns {import('../../core/Parcel.js').default[] | undefined}
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').PutdownHookContext} ctx
+     * @returns {import('@unitn-asa/deliveroo-js-core/core/Parcel.js').default[] | undefined}
      */
     #deliverDouble({ agent, selected }) {
         if (!isDoubleDelivery(agent.tile)) {

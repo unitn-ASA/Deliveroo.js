@@ -75,9 +75,7 @@ Set `ADMIN_PASSWORD` and `SUPER_SECRET` on any public deployment. Game files def
 | `index.js` | Entry point: starts the HTTP and Socket.io servers |
 | `src/app.js`, `src/routes/` | Express app and REST routes |
 | `src/ioServer.js`, `src/ioServer/` | Socket.io layer, see [Socket.io layer](#socketio-layer) |
-| `src/core/` | Game world: `Grid`, entities (`Agent`, `Parcel`, `Tile`, `Crate`), spatial layers and registries, `Sensor`, movement rules |
-| `src/systems/` | Game systems: map loading, reward decay |
-| `src/agentComponents/` | Built-in per-agent components: standard movement, parcel carrier |
+| `@unitn-asa/deliveroo-js-core` | Game world, in its own package (`packages/@unitn-asa/deliveroo-js-core`): `Grid`, entities (`Agent`, `Parcel`, `Tile`, `Crate`), spatial layers and registries, `Sensor`, movement rules, the clock (real or simulated), map loading, reward decay, the standard agent components |
 | `src/plugins/` | Plugin runtime, built-in and game plugins, see [Plugins](#plugins) |
 | `src/npc/` | NPC autopilots (random walk, intelligent collector) |
 | `src/game/` | `createGame()`: a whole game (world, clock, spawners, NPCs, plugins, missions) without a server |
@@ -109,7 +107,7 @@ clock.start();               // or let it advance by itself (clock.stop() pauses
 await game.dispose();        // stops plugins, removes NPCs
 ```
 
-The world (`grid`), the clock, the plugin `registry` and the `communications` hub belong to the game, so several games can run in one process. What the game options say (`player`, `parcels`, `npcs`, `energy`, `missions`, …) is read live from `grid.rules`, and everything that waits uses the game clock: `clock.sleep()`, `clock.setTimeout()`, `clock.synch()`, and its events (`frame`, `1s`, …). `new Clock()` without `simulated: true` is the real-time clock the server uses. `tests/core/` shows the pieces at work, and checks that `src/core` stays free of the configuration, the server clock and Node-only APIs.
+The world (`grid`, from `@unitn-asa/deliveroo-js-core`), the clock, the plugin `registry` and the `communications` hub belong to the game, so several games can run in one process. What the game options say (`player`, `parcels`, `npcs`, `energy`, `missions`, …) is read live from `grid.rules`, and everything that waits uses the game clock: `clock.sleep()`, `clock.setTimeout()`, `clock.synch()`, and its events (`frame`, `1s`, …). `new Clock()` without `simulated: true` is the real-time clock the server uses. `tests/core/` shows the engine at work and checks that plugins and NPCs stay free of the server singletons; the core package checks that the world stays free of the configuration, the server clock and Node-only APIs.
 
 ## Socket.io layer
 

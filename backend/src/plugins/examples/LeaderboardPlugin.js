@@ -16,7 +16,7 @@ class LeaderboardPlugin extends PluginBase {
     /** @type {LeaderboardItem[]} sorted by score, descending */
     leaderboard = [];
 
-    /** @type {(event: {object: import('../../core/Agent.js').default, type: string}) => void} */
+    /** @type {(event: {object: import('@unitn-asa/deliveroo-js-core/core/Agent.js').default, type: string}) => void} */
     #handler = null;
 
     constructor() {
@@ -48,7 +48,7 @@ class LeaderboardPlugin extends PluginBase {
     }
 
     /**
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #onAgentScore(agent) {
         if (!agent.id) {

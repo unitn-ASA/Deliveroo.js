@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import Entity from '../../src/core/Entity.js';
-import EntityLayer from '../../src/core/EntityLayer.js';
-import SpatialLayer from '../../src/core/SpatialLayer.js';
-import Xy from '../../src/core/Xy.js';
+import Entity from '../src/core/Entity.js';
+import EntityLayer from '../src/core/EntityLayer.js';
+import SpatialLayer from '../src/core/SpatialLayer.js';
+import Xy from '../src/core/Xy.js';
 
 test('SpatialLayer indexes existing objects and forwards attribute changes', async () => {
     const layer = new SpatialLayer({ id: 'test' });

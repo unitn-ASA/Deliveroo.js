@@ -1,5 +1,5 @@
 import PluginBase from '../PluginBase.js';
-import EntityLayer from '../../core/EntityLayer.js';
+import EntityLayer from '@unitn-asa/deliveroo-js-core/core/EntityLayer.js';
 
 /** Tile types owned by this plugin */
 const isDoor = (tile) => tile?.type === '7';
@@ -24,7 +24,7 @@ const isKeySpawner = (tile) => tile?.type === '8';
  */
 class KeysDoorsPlugin extends PluginBase {
 
-    /** @type {import('../../core/Grid.js').default | null} */
+    /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
     #grid = null;
 
     /** @type {EntityLayer} plugin-owned key entities */
@@ -127,7 +127,7 @@ class KeysDoorsPlugin extends PluginBase {
 
     /**
      * Veto hook: entering a door tile requires a key (no warnings, no cost).
-     * @param {import('../../core/actions/ActionHooks.js').MoveHookContext} ctx
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').MoveHookContext} ctx
      */
     #gateDoor({ agent, toTile }) {
         if (!isDoor(toTile)) return undefined;
@@ -138,7 +138,7 @@ class KeysDoorsPlugin extends PluginBase {
 
     /**
      * After-move hook: crossing a door tile consumes one key.
-     * @param {import('../../core/actions/ActionHooks.js').MoveHookContext} ctx
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').MoveHookContext} ctx
      */
     #consumeKey({ agent, toTile }) {
         if (isDoor(toTile)) {
@@ -149,7 +149,7 @@ class KeysDoorsPlugin extends PluginBase {
     /**
      * Intercepting pickup handler: a key increments the plugin-owned attribute
      * and the spawner tile is refilled immediately (infinite source).
-     * @param {import('../../core/actions/ActionHooks.js').PickupHookContext} ctx
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').PickupHookContext} ctx
      */
     #pickKey({ agent, xy }) {
         const key = xy && this.#keys.getOneByXy(xy);
@@ -163,7 +163,7 @@ class KeysDoorsPlugin extends PluginBase {
     /**
      * Add (or remove, with a negative quantity) key units and notify the
      * self-sensing pipeline.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {number} quantity
      */
     #addKeys(agent, quantity) {
@@ -196,7 +196,7 @@ class KeysDoorsPlugin extends PluginBase {
 
     /**
      * Keep the door entity of a single tile in sync with its type.
-     * @param {import('../../core/Tile.js').default} tile
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Tile.js').default} tile
      */
     #syncDoorTile(tile) {
         if (!this.#grid) return;

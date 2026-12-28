@@ -1,7 +1,7 @@
 import PluginBase from '../PluginBase.js';
-import EntityLayer from '../../core/EntityLayer.js';
-import Xy from '../../core/Xy.js';
-import { DELTAS, FORWARD } from '../../core/movement/directions.js';
+import EntityLayer from '@unitn-asa/deliveroo-js-core/core/EntityLayer.js';
+import Xy from '@unitn-asa/deliveroo-js-core/core/Xy.js';
+import { DELTAS, FORWARD } from '@unitn-asa/deliveroo-js-core/core/movement/directions.js';
 
 /**
  * Plugin-provided action: registers a 'shoot' command on every agent's
@@ -19,13 +19,13 @@ import { DELTAS, FORWARD } from '../../core/movement/directions.js';
  */
 class ShooterPlugin extends PluginBase {
 
-    /** @type {Set<import('../../core/Agent.js').default>} */
+    /** @type {Set<import('@unitn-asa/deliveroo-js-core/core/Agent.js').default>} */
     #agents = new Set();
 
     /** @type {((event: any) => void) | null} */
     #agentsListener = null;
 
-    /** @type {import('../../core/Grid.js').default | null} */
+    /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
     #grid = null;
 
     /** @type {EntityLayer} plugin-owned laser entities */
@@ -96,7 +96,7 @@ class ShooterPlugin extends PluginBase {
     }
 
     /**
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #register(agent) {
         if (this.#agents.has(agent)) return;
@@ -111,7 +111,7 @@ class ShooterPlugin extends PluginBase {
     /**
      * Fire the laser along the agent's own facing: compute the beam,
      * materialize it as entities and charge the first agent in line one point.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #shoot(agent) {
         const from = { x: agent.x, y: agent.y };

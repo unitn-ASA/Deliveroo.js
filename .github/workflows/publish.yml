@@ -6,9 +6,10 @@
 #   1. bump the version, commit it, and merge into main:
 #        npm run release:bump:sdk -- patch       (or minor, major, x.y.z)
 #        npm run release:bump:assets -- patch
+#        npm run release:bump:core -- patch
 #        npm run release:bump:webapp -- patch
 #        npm run release:bump:pddl -- patch
-#        npm run release:bump:backend -- patch   (publish sdk, assets and webapp-dist first: the backend depends on them)
+#        npm run release:bump:backend -- patch   (publish sdk, assets, core and webapp-dist first: the backend depends on them)
 #   2. on main, tag the merged commit "<npm package name>@<version>" and push the tag:
 #        git tag @unitn-asa/deliveroo-js-sdk@3.0.4 && git push origin @unitn-asa/deliveroo-js-sdk@3.0.4
 #      (the webapp workspace is published as @unitn-asa/deliveroo-js-webapp-dist, so tag it with that name)
@@ -32,6 +33,7 @@ on:
     tags:
       - '@unitn-asa/deliveroo-js-sdk@*'
       - '@unitn-asa/deliveroo-js-assets@*'
+      - '@unitn-asa/deliveroo-js-core@*'
       - '@unitn-asa/deliveroo-js-webapp-dist@*'
       - '@unitn-asa/deliveroo-js-backend@*'
       - '@unitn-asa/pddl-client@*'
@@ -68,6 +70,9 @@ jobs:
             @unitn-asa/deliveroo-js-assets)
               DIR=packages/@unitn-asa/deliveroo-js-assets
               WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=false ;;
+            @unitn-asa/deliveroo-js-core)
+              DIR=packages/@unitn-asa/deliveroo-js-core
+              WORKSPACE="$NAME"; PUBLISH_DIR="$DIR"; BUILD=false; TEST=true ;;
             @unitn-asa/deliveroo-js-webapp-dist)
               # staged from the frontend build output, whose postbuild renames the package
               DIR=frontend

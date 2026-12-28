@@ -4,7 +4,7 @@
  * Wait for the configured NPC moving event. The 'infinite' sentinel is not
  * a clock event: it parks the NPC forever (it never moves again).
  * @param {IONpcsOptions['moving_event']} movingEvent
- * @param {import('../core/Clock.js').default} clock
+ * @param {import('@unitn-asa/deliveroo-js-core/core/Clock.js').default} clock
  * @param {AbortSignal} [signal] - ends the wait right away when aborted (the NPC is stopping)
  * @returns {Promise<void>}
  */

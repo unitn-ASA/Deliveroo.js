@@ -1,5 +1,5 @@
 import PluginBase from '../PluginBase.js';
-import EntityLayer from '../../core/EntityLayer.js';
+import EntityLayer from '@unitn-asa/deliveroo-js-core/core/EntityLayer.js';
 
 /** Battery-spawner tile type owned by this plugin */
 const isBatterySpawner = (tile) => tile?.type === '6';
@@ -24,7 +24,7 @@ const isBatterySpawner = (tile) => tile?.type === '6';
  */
 class EnergyPlugin extends PluginBase {
 
-    /** @type {import('../../core/Grid.js').default | null} */
+    /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').default | null} */
     #grid = null;
 
     /** @returns {import('@unitn-asa/deliveroo-js-sdk/types/IOGameOptions.js').IOEnergyPluginOptions} the energy options of the game, read live */
@@ -156,7 +156,7 @@ class EnergyPlugin extends PluginBase {
 
     /**
      * Veto hook: an exhausted agent cannot move (no warnings, no cost).
-     * @param {import('../../core/actions/ActionHooks.js').MoveHookContext} ctx
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').MoveHookContext} ctx
      */
     #gateMove({ agent }) {
         const energy = this.#energy();
@@ -168,7 +168,7 @@ class EnergyPlugin extends PluginBase {
 
     /**
      * Intercepting pickup handler: a battery restores the initial energy.
-     * @param {import('../../core/actions/ActionHooks.js').PickupHookContext} ctx
+     * @param {import('@unitn-asa/deliveroo-js-core/core/actions/ActionHooks.js').PickupHookContext} ctx
      */
     #pickBattery({ agent, xy }) {
         const battery = xy && this.#batteries.getOneByXy(xy);
@@ -181,7 +181,7 @@ class EnergyPlugin extends PluginBase {
 
     /**
      * Initialize the energy of an agent at the configured initial value.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #initAgent(agent) {
         const energy = this.#energy();
@@ -194,7 +194,7 @@ class EnergyPlugin extends PluginBase {
 
     /**
      * Set the energy of an agent and notify the self-sensing pipeline.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {number} value
      * @param {number} [max]
      */
@@ -209,7 +209,7 @@ class EnergyPlugin extends PluginBase {
 
     /**
      * Spend energy units, tolerating agents whose energy is unset.
-     * @param {import('../../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      * @param {number} cost
      */
     #spend(agent, cost) {

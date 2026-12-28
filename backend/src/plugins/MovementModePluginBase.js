@@ -11,7 +11,7 @@ class MovementModePluginBase extends PluginBase {
     /** @type {new () => import('./MovementModeComponentBase.js').default} */
     #Component;
 
-    /** @type {Map<import('../core/Agent.js').default, import('./MovementModeComponentBase.js').default>} */
+    /** @type {Map<import('@unitn-asa/deliveroo-js-core/core/Agent.js').default, import('./MovementModeComponentBase.js').default>} */
     #attached = new Map();
 
     /** @type {((event: any) => void) | null} */
@@ -64,7 +64,7 @@ class MovementModePluginBase extends PluginBase {
     }
 
     /**
-     * @param {import('../core/Agent.js').default} agent
+     * @param {import('@unitn-asa/deliveroo-js-core/core/Agent.js').default} agent
      */
     #attach(agent) {
         if (this.#attached.has(agent)) return;

@@ -1,4 +1,4 @@
-import Grid from './core/Grid.js';
+import Grid from '@unitn-asa/deliveroo-js-core/core/Grid.js';
 import { config, configEmitter } from './config/config.js';
 import myClock from './myClock.js';
 import { pluginRegistry } from './plugins/runtime.js';
@@ -7,7 +7,7 @@ import { createGamePlugins } from './game/gamePlugins.js';
 
 
 // The rules are the game configuration, read live: `config.GAME` is replaced when an admin loads another game
-const rules = /** @type {import('./core/Grid.js').GridRules} */ (new Proxy({}, {
+const rules = /** @type {import('@unitn-asa/deliveroo-js-core/core/Grid.js').GridRules} */ (new Proxy({}, {
     get: (_, key) => config.GAME[key],
     has: (_, key) => key in config.GAME,
     ownKeys: () => Reflect.ownKeys(config.GAME),

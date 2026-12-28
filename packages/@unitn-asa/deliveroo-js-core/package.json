@@ -1,0 +1,45 @@
+{
+  "name": "@unitn-asa/deliveroo-js-core",
+  "version": "0.1.0",
+  "description": "The Deliveroo.js game world without a server: grid, agents, parcels, sensing, movement, a real or simulated clock. Runs in Node.js and in browsers.",
+  "author": "Marco Robol <marco.robol@unitn.it>",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core/*": "./src/core/*",
+    "./systems/*": "./src/systems/*",
+    "./agentComponents/*": "./src/agentComponents/*",
+    "./reactivity/*": "./src/reactivity/*",
+    "./utils/*": "./src/utils/*"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "deliveroo",
+    "simulation",
+    "multi-agent",
+    "game"
+  ],
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/unitn-ASA/Deliveroo.js.git",
+    "directory": "packages/@unitn-asa/deliveroo-js-core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@unitn-asa/deliveroo-js-sdk": "^3.0.3"
+  }
+}
