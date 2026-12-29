@@ -45,6 +45,7 @@ export default defineConfig( () => {
     optimizeDeps: {
       include: [
         '@unitn-asa/deliveroo-js-sdk/*',
+        'events',
         // '@unitn-asa/deliveroo-js-client/*',
         // '../deliveroo-js-client/*'
       ],
@@ -52,6 +53,8 @@ export default defineConfig( () => {
     build: {
       commonjsOptions: {
         include: [
+          // 'events' (CommonJS) stands in for the Node.js module in the browser, for @unitn-asa/deliveroo-js-core
+          /node_modules\/events\//,
           // '@unitn-asa/deliveroo-js-sdk/*',
           // '../deliveroo-js-client/ioClientSocket.js'
         ],
