@@ -18,3 +18,5 @@ export { ActionHooks } from './core/actions/ActionHooks.js';
 export { default as CommandBus } from './utils/CommandBus.js';
 export { MemoryServer } from './connection/MemoryServer.js';
 export { CommunicationsHub } from './connection/CommunicationsHub.js';
+export { Simulation } from './simulation/Simulation.js';
+export { seededRandom } from './simulation/seededRandom.js';

@@ -62,9 +62,29 @@ The server end uses the same handlers as the Socket.io server (map and tiles, se
 
 The core does not depend on the SDK client: wrap the socket yourself, as above.
 
+## A lite game with an action log: `Simulation`
+
+`Simulation` bundles what you need to run a match: a world built from a game file, parcels spawning on the spawner tiles, a simulated clock, a `MemoryServer` and a seeded random source. It records what the players do, and the log is enough to replay the match.
+
+```js
+import { Simulation } from '@unitn-asa/deliveroo-js-core';
+
+const sim = new Simulation({ game, seed: 42 });         // game: as in the files of @unitn-asa/deliveroo-js-assets
+const socket = sim.connect({ name: 'alice' });          // wrap it with DjsClientSocket.enhance() to use the SDK
+sim.start(4);                                           // advance by itself at 4x (or `await sim.step(n)`)
+// ...the player plays...
+const log = sim.log;                                    // plain JSON: { version, game, seed, base, frames, entries }
+
+const again = await Simulation.replay(log);             // the same match, from the first frame to the last (`until` stops earlier)
+```
+
+Each entry of the log is a join or an action with the frame it happened at (`{ frame, agent, type: 'event', event: 'move', args: ['up'] }`). The replay builds the same world with the same seed and sends the same actions at the same frames, so it ends in exactly the same state. It runs at thousands of frames per second, which makes seeking to any frame cheap: replay until it.
+
+It has no Node.js dependency: the webapp uses it for the `/lite` page, a game that runs in the browser tab (buttons and keys to move, play/pause/step and speed, log download and replay with a slider). Plugins, NPCs and missions are not part of it: they belong to the backend's `createGame()`.
+
 ## What it does not do
 
-It does not serve clients (see `@unitn-asa/deliveroo-js-backend`), spawn parcels or NPCs, or load plugins: those are in the backend, which builds on this package.
+The world itself does not serve clients (see `@unitn-asa/deliveroo-js-backend`), spawn parcels or NPCs, or load plugins: those are in the backend, which builds on this package. Only `Simulation` brings a minimal parcel spawner.
 
 ## License
 

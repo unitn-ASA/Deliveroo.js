@@ -41,6 +41,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@unitn-asa/deliveroo-js-sdk": "^3.0.3"
+    "@unitn-asa/deliveroo-js-sdk": "^3.0.3",
+    "events": "^3.3.0"
   }
 }

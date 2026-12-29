@@ -182,8 +182,11 @@ class MemoryServer {
      * @param {import('../core/Grid.js').default} options.grid
      * @param {CommunicationsHub} [options.communications] bus shared with plugins (a private one by default)
      * @param {number} [options.agentTimeout=10000] ms of game time an agent without connections stays in the game
+     * @param {(entry: {type: 'join', agent: string, name: string} | {type: 'event', agent: string, event: string, args: any[]}) => void} [options.record]
+     *   told of every player joining and every action sent, to build an action log
      */
-    constructor ( { grid, communications = new CommunicationsHub(), agentTimeout = 10000 } ) {
+    constructor ( { grid, communications = new CommunicationsHub(), agentTimeout = 10000, record } ) {
+        this.record = record;
         this.grid = grid;
         this.communications = communications;
         this.agentTimeout = agentTimeout;
@@ -212,6 +215,7 @@ class MemoryServer {
         this.sockets.add( server );
         server.onDisconnect( () => this.sockets.delete( server ) );
 
+        this.record?.( { type: 'join', agent: identity.id, name: identity.name } );
         queueMicrotask( () => this.#greet( server, identity ) );
         return client;
     }
@@ -234,6 +238,12 @@ class MemoryServer {
         disconnectWhenTooManyWarnings( socket, me );
         emitSensing( socket, me );
         handleActions( socket, me );
+        if ( this.record ) {
+            for ( const event of [ 'move', 'pickup', 'putdown', 'action' ] )
+                socket.on( event, ( ...args ) => this.record?.( {
+                    type: 'event', agent: identity.id, event, args: args.filter( a => typeof a !== 'function' )
+                } ) );
+        }
     }
 
     #deleteAgentWhenNoConnectionsLeft ( socket, agent ) {
